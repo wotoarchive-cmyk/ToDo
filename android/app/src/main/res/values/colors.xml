@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Allineati a src/styles/tokens.css -->
+<resources>
+    <color name="app_bg_dark">#191716</color>
+    <color name="app_surface_dark">#332A27</color>
+    <color name="app_accent_dark">#B45B60</color>
+    <color name="app_bg_light">#F4EDE1</color>
+    <color name="app_surface_light">#FDFAF4</color>
+    <color name="app_accent_light">#963F46</color>
+</resources>

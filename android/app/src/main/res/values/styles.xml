@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/app_bg_dark</item>
+        <item name="colorPrimaryDark">@color/app_bg_dark</item>
+        <item name="colorAccent">@color/app_accent_dark</item>
+    </style>
+
+    <!-- Tema scuro della schermata (predefinito), usato anche dai dialoghi nativi -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/app_bg_dark</item>
+        <item name="android:colorBackground">@color/app_bg_dark</item>
+        <item name="colorBackgroundFloating">@color/app_surface_dark</item>
+        <item name="android:colorBackgroundFloating">@color/app_surface_dark</item>
+        <item name="colorPrimary">@color/app_bg_dark</item>
+        <item name="colorPrimaryDark">@color/app_bg_dark</item>
+        <item name="colorAccent">@color/app_accent_dark</item>
+        <item name="android:statusBarColor">@color/app_bg_dark</item>
+        <item name="android:navigationBarColor">@color/app_bg_dark</item>
+    </style>
+
+    <!-- Tema chiaro (avorio), applicato solo se scelto nell'app -->
+    <style name="AppTheme.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/app_bg_light</item>
+        <item name="android:colorBackground">@color/app_bg_light</item>
+        <item name="colorBackgroundFloating">@color/app_surface_light</item>
+        <item name="android:colorBackgroundFloating">@color/app_surface_light</item>
+        <item name="colorPrimary">@color/app_bg_light</item>
+        <item name="colorPrimaryDark">@color/app_bg_light</item>
+        <item name="colorAccent">@color/app_accent_light</item>
+        <item name="android:statusBarColor">@color/app_bg_light</item>
+        <item name="android:navigationBarColor">@color/app_bg_light</item>
+    </style>
+
+    <!-- Avvio: sempre scuro, nessun lampo chiaro -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/app_bg_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

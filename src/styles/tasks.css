@@ -1,0 +1,258 @@
+.section + .section {
+  margin-top: var(--space-6);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.link-btn {
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  margin-right: calc(var(--space-2) * -1);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.link-btn:active {
+  color: var(--accent-2);
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-count {
+  margin-left: var(--space-1);
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.empty {
+  margin: var(--space-4) 0;
+  color: var(--muted);
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+  animation: task-in 0.25s var(--ease);
+}
+.task:last-child {
+  border-bottom: 0;
+}
+
+@keyframes task-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Pallino di completamento (area touch 48px, cerchio 26px) */
+.check {
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+  margin-left: calc(var(--space-3) * -1);
+}
+.check svg {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 2px solid var(--control-edge);
+  border-radius: 50%;
+  stroke: transparent;
+  stroke-width: 3;
+  transition:
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    stroke 0.2s var(--ease) 0.05s,
+    transform 0.25s var(--ease);
+}
+.check:active svg {
+  transform: scale(0.9);
+}
+.task.done .check svg {
+  background: var(--accent);
+  border-color: var(--accent);
+  stroke: var(--on-accent);
+}
+
+.task-text {
+  flex: 1;
+  min-height: var(--touch);
+  padding: var(--space-2) 0;
+  text-align: left;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+  text-decoration: line-through transparent;
+  transition:
+    opacity 0.25s var(--ease),
+    color 0.25s var(--ease),
+    text-decoration-color 0.25s var(--ease);
+}
+.task.done .task-text {
+  color: var(--ink-done);
+  text-decoration-color: var(--accent-2);
+}
+
+/* ---------- Categorie (albero) ---------- */
+/* ogni categoria è una scheda color cacao; le attività libere restano sulla pagina */
+.cat {
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.quiet .cat {
+  background: var(--bg-2);
+}
+.task-list + .cat {
+  margin-top: var(--space-4);
+}
+
+.cat-head {
+  width: 100%;
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.cat-head svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.cat-head .folder {
+  color: var(--cream);
+}
+/* categoria permanente (Pratica) */
+.cat-permanent .cat-head .folder {
+  color: var(--accent-2);
+}
+.cat-head .chevron {
+  transition: transform 0.2s var(--ease);
+}
+.cat.open .chevron {
+  transform: rotate(90deg);
+}
+.cat-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cat-count {
+  flex: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figli rientrati, con connettori verticali e orizzontali discreti */
+.cat-children {
+  list-style: none;
+  margin: 0 0 0 10px;
+  padding: 0;
+}
+.cat-children .task {
+  position: relative;
+  padding-left: 18px;
+  border-bottom: 0;
+}
+.cat-children .task::before,
+.cat-children .task::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  border-color: var(--branch);
+  border-style: solid;
+  border-width: 0;
+}
+.cat-children .task::before {
+  top: 0;
+  bottom: 0;
+  border-left-width: 1.5px;
+}
+.cat-children .task:last-child::before {
+  bottom: 50%;
+}
+.cat-children .task::after {
+  top: 50%;
+  width: 14px;
+  border-top-width: 1.5px;
+}
+.cat-children .check {
+  margin-left: -6px;
+}
+
+/* ---------- Da recuperare ---------- */
+/* dai giorni passati: bordo tratteggiato, dettagli crema, anelli tratteggiati */
+.recover .cat {
+  margin-top: 0;
+  border: 1px dashed var(--branch);
+  background: var(--bg-2);
+}
+.recover-date {
+  margin: var(--space-2) 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+}
+.recover .task:not(.done) .check svg {
+  border-color: var(--cream);
+  border-style: dashed;
+}
+
+/* Abitudine protetta: testo non toccabile */
+.task-text.static {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
+
+/* ---------- Piè di pagina ---------- */
+.app-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+.app-footer .link-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+}
+.app-footer svg {
+  width: 18px;
+  height: 18px;
+}

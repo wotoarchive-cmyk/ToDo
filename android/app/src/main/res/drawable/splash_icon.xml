@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo per la schermata di avvio: la spunta è riempita di Burgundy -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#963F46"
+        android:pathData="M390,385h260v190h-260z" />
+    <path
+        android:fillColor="#EEE5D8"
+        android:fillType="evenOdd"
+        android:pathData="M360,320A40,40 0 0 1 400,280L624,280A40,40 0 0 1 664,320L664,744L512,656L360,744ZM454.51,449.49A29,29 0 0 0 413.49,490.51L467.49,544.51A29,29 0 0 0 508.51,544.51L610.51,442.51A29,29 0 0 0 569.49,401.49L488,482.98Z" />
+</vector>

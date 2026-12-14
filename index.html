@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it" data-theme="dark" data-texture="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#191716" />
+    <!-- Sfondo e tema prima del primo disegno: nessun lampo chiaro. Vedi src/theme/preferences.ts -->
+    <style>
+      html { background: #191716; }
+      html[data-theme='light'] { background: #f4ede1; }
+    </style>
+    <script>
+      try {
+        var root = document.documentElement
+        root.dataset.theme = localStorage.getItem('todo:ui:theme') === 'light' ? 'light' : 'dark'
+        root.dataset.texture = localStorage.getItem('todo:ui:texture') === 'off' ? 'off' : 'on'
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="icon.svg" sizes="any" type="image/svg+xml" />
+    <title>To-Do</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+/* ---------- Dark Burgundy & Ivory — Quiet Editorial ---------- */
+
+/* Tema scuro: predefinito */
+:root {
+  color-scheme: dark;
+
+  /* superfici, dalla più lontana alla più vicina */
+  --bg: #191716;
+  --bg-2: #211d1b;
+  --surface: #292321;
+  --surface-2: #332a27;
+
+  /* Burgundy: solo accento. --accent per i pieni, --accent-2 per linee e segni sottili */
+  --accent: #963f46;
+  --accent-2: #b45b60;
+  --on-accent: #f3eadc;
+  --cream: #d8c5a5;
+
+  /* testi */
+  --ink: #eee5d8;
+  --muted: #b5a99c;
+  --disabled: #786f68;
+  --ink-done: #958a80;
+
+  /* bordi */
+  --line: #403633;
+  --branch: #5a4a45;
+  --control-edge: #8a7f76;
+  --track: #403633;
+
+  --danger-ink: #e29396;
+  --danger-wash: rgba(180, 91, 96, 0.18);
+
+  --scrim: rgba(12, 10, 9, 0.6);
+  --shadow: rgba(8, 6, 5, 0.45);
+  --grain: url('../assets/grain-dark.png');
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius: 14px;
+  --touch: 48px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* titoli "da agenda": serif di sistema, nessun file da scaricare */
+  --font-display: 'Noto Serif', Georgia, 'Times New Roman', serif;
+}
+
+/* Tema chiaro: la stessa identità su carta avorio, solo se scelto */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4ede1;
+  --bg-2: #ede5d7;
+  --surface: #fbf7ef;
+  --surface-2: #fdfaf4;
+
+  --accent: #963f46;
+  --accent-2: #8a3940;
+  --on-accent: #f7efe2;
+  --cream: #7a6139;
+
+  --ink: #2b2422;
+  --muted: #675b53;
+  --disabled: #a49a90;
+  --ink-done: #776b62;
+
+  --line: #ded2c0;
+  --branch: #c9b9a3;
+  --control-edge: #8c7f74;
+  --track: #ded2c0;
+
+  --danger-ink: #93282f;
+  --danger-wash: rgba(150, 63, 70, 0.12);
+
+  --scrim: rgba(43, 36, 34, 0.35);
+  --shadow: rgba(43, 36, 34, 0.18);
+  --grain: url('../assets/grain-light.png');
+}
