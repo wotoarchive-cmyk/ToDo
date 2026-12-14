@@ -1,67 +1,69 @@
 # To-Do
 
-App giornaliera per attività, abitudini e monitoraggio offline dei supplementi, realizzata con **React**, **TypeScript** e **Vite**, e compilabile per **Android** tramite **Capacitor**.
+An offline-first daily app for tasks, habits, and a lightweight supplements checkpoint — built with **React**, **TypeScript**, and **Vite**, and packaged for **Android** with **Capacitor**.
 
-## Funzionalità
+> **Note:** The app UI is currently in **Italian**.
 
-- **Attività giornaliere**: navigazione giorno per giorno, barra di completamento, categorie personalizzabili (espandibili/comprimibili) ed eliminazione reversibile con *Annulla*.
-- **Da recuperare**: nella schermata di oggi compaiono automaticamente le attività rimaste in sospeso nei giorni precedenti.
-- **Abitudini (`Pratica`)**: generazione automatica giornaliera per oggi e i giorni futuri (*Lettura*, *Disegno*, *Scrittura*) senza modificare lo storico passato.
-- **Supplementi**: sezione separata e offline con elenco di oggi, calendario settimanale/mensile, calcolo dell'aderenza sul periodo, colori/sigle univoci e programmazione versionata per data (le modifiche valgono da oggi e non riscrivono i giorni passati).
-- **Aspetto**: tema **Scuro** (*Dark Burgundy*, predefinito) e **Chiaro** (*Ivory*) con opzione **Grana della carta**, sincronizzato con barre di sistema e dialoghi nativi su Android.
-- **Offline-first e locale**: nessun account, nessun backend e nessun permesso invasivo. I dati vengono salvati esclusivamente in `localStorage` sul dispositivo (`todo:v3`, `todo:supplements:v1`, `todo:ui:*`).
+## Features
 
-## Stack
+- **Daily tasks**: day-by-day navigation, progress bar, collapsible custom categories, and undoable deletions (*Annulla*).
+- **Catch-up (*Da recuperare*)**: automatically surfaces unfinished tasks from previous days on today's screen.
+- **Daily habits (*Pratica*)**: idempotent generation of recurring habits (*Lettura*, *Disegno*, *Scrittura*) for today and future days without altering past history.
+- **Supplements checkpoint**: isolated offline section with today's list, weekly/monthly calendar, period adherence, unique colors/badges, and date-versioned schedules (edits take effect from today so past days stay accurate).
+- **Appearance (*Aspetto*)**: **Dark** (*Dark Burgundy*, default) and **Light** (*Ivory*) themes with an optional subtle paper-grain texture, synced with Android system bars and native dialogs via a local `Appearance` plugin.
+- **Offline-first & local-only**: no accounts, no backend, no notifications or extra permissions. Everything is stored locally in `localStorage` (`todo:v3`, `todo:supplements:v1`, `todo:ui:*`).
+
+## Tech Stack
 
 - React 19 + TypeScript
 - Vite 8
 - Vitest + React Testing Library (`jsdom`)
 - Capacitor 8 (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`)
 
-## Sviluppo locale (Web)
+## Local Development (Web)
 
 ```bash
 npm install
 npm run dev
 ```
 
-### Script disponibili
+### Available Scripts
 
-| Comando | Descrizione |
+| Script | Description |
 | --- | --- |
-| `npm run dev` | Avvia il server di sviluppo Vite |
-| `npm run build` | Compila TypeScript (`tsc -b`) e genera la build in `dist/` |
-| `npm run preview` | Avvia l'anteprima locale della build di produzione |
-| `npm test` | Esegue tutti i test con Vitest |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check (`tsc -b`) and build for production into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm test` | Run the Vitest test suite |
 
-## Build Android (Capacitor)
+## Android Build (Capacitor)
 
 ```bash
 npm run build
 npx cap sync android
 ```
 
-Successivamente puoi aprire la cartella `android/` in **Android Studio** oppure generare l'APK da terminale:
+Then open the `android/` directory in **Android Studio**, or build a debug APK from the command line:
 
 ```bash
 cd android
 ./gradlew assembleDebug
 ```
 
-*(Su Windows: `gradlew.bat assembleDebug`.)*
+*(On Windows: `gradlew.bat assembleDebug`.)*
 
-## Struttura del progetto
+## Project Structure
 
 ```text
 src/
-├── components/    # Componenti UI per attività, categorie, fogli e toast
-├── hooks/         # Gestione stato attività e data selezionata
-├── lib/           # Storage localStorage, abitudini, vista e recupero
-├── styles/        # Design tokens e fogli di stile CSS
-├── supplements/   # Modulo autonomo per il checkpoint dei supplementi
-├── theme/         # Preferenze tema/grana e bridge nativo Android
-└── test/          # Setup e fixture per Vitest
-android/           # Progetto Android Capacitor (incluso AppearancePlugin)
-assets/            # Sorgenti grafiche di icona e splash
-docs/              # Documenti di design
+├── components/    # Task, category, sheet, and toast UI components
+├── hooks/         # Task state and selected-date hooks
+├── lib/           # localStorage persistence, habits, catch-up, and view helpers
+├── styles/        # Design tokens and CSS stylesheets
+├── supplements/   # Self-contained supplements checkpoint module
+├── theme/         # Theme/texture preferences and Android native bridge
+└── test/          # Vitest setup and fixtures
+android/           # Capacitor Android project (including AppearancePlugin)
+assets/            # App icon and splash screen sources
+docs/              # Design specifications
 ```
