@@ -9,8 +9,8 @@ interface Props {
 }
 
 const THEMES: ReadonlyArray<{ value: Theme; label: string }> = [
-  { value: 'dark', label: 'Scuro' },
-  { value: 'light', label: 'Chiaro' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
 ]
 
 export function AppearanceSheet({ appearance, onChange, onClose }: Props) {
@@ -29,17 +29,17 @@ export function AppearanceSheet({ appearance, onChange, onClose }: Props) {
   return (
     <>
       <div className="backdrop open" onClick={onClose} />
-      <div className="sheet open appearance-sheet" role="dialog" aria-label="Aspetto">
+      <div className="sheet open appearance-sheet" role="dialog" aria-label="Appearance">
         <div className="sheet-head">
           <span ref={title} tabIndex={-1}>
-            Aspetto
+            Appearance
           </span>
           <button type="button" className="text-btn" onClick={onClose}>
-            Fine
+            Done
           </button>
         </div>
 
-        <div className="segmented" role="group" aria-label="Tema">
+        <div className="segmented" role="group" aria-label="Theme">
           {THEMES.map((t) => (
             <button
               key={t.value}
@@ -55,8 +55,8 @@ export function AppearanceSheet({ appearance, onChange, onClose }: Props) {
 
         <label className="switch-row">
           <span>
-            Grana della carta
-            <span className="switch-hint">Una trama leggera sullo sfondo</span>
+            Paper grain
+            <span className="switch-hint">A subtle texture on the background</span>
           </span>
           <input
             type="checkbox"

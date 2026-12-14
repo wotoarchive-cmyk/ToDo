@@ -26,7 +26,7 @@ const seed = () =>
   saveSupplements(add(add(emptySupplements(), 'm', 'Magnesio', '#2563eb', '08:00'), 'z', 'Zinco', '#dc2626', '20:00'))
 
 const stored = (): SupplementData => JSON.parse(localStorage.getItem(SUPPLEMENTS_KEY)!)
-const openPage = () => fireEvent.click(screen.getByRole('button', { name: /^Supplementi/ }))
+const openPage = () => fireEvent.click(screen.getByRole('button', { name: /^Supplements/ }))
 const region = (name: string) => screen.getByRole('region', { name })
 const check = (root: HTMLElement, name: string) => within(root).getByRole('checkbox', { name: new RegExp(`^${name}`) })
 const checked = (el: HTMLElement) => el.getAttribute('aria-checked')
@@ -39,18 +39,18 @@ describe('Supplements Checkpoint nell’app', () => {
   it('la voce in homepage riassume oggi e apre la pagina; indietro torna alle attività', async () => {
     seed()
     render(<App />)
-    expect(screen.getByRole('button', { name: 'Supplementi, 0 di 2 presi oggi' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Supplements, 0 of 2 taken today' })).toBeTruthy()
     openPage()
-    expect(screen.getByRole('heading', { level: 1, name: 'Supplementi' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Torna alle attività' }))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Oggi' })).toBeTruthy())
+    expect(screen.getByRole('heading', { level: 1, name: 'Supplements' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Back to tasks' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeTruthy())
   })
 
   it('il tasto indietro del sistema (popstate) chiude la pagina', async () => {
     render(<App />)
     openPage()
     act(() => window.history.back())
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Oggi' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeTruthy())
   })
 
   it('completamento rapido di oggi senza toccare le attività; resta dopo il riavvio', () => {
@@ -58,27 +58,27 @@ describe('Supplements Checkpoint nell’app', () => {
     render(<App />)
     const before = taskKeys()
     openPage()
-    expect(checked(check(region('Oggi'), 'Magnesio'))).toBe('false')
-    fireEvent.click(check(region('Oggi'), 'Magnesio'))
-    expect(checked(check(region('Oggi'), 'Magnesio'))).toBe('true')
-    expect(checked(check(region('Oggi'), 'Zinco'))).toBe('false')
+    expect(checked(check(region('Today'), 'Magnesio'))).toBe('false')
+    fireEvent.click(check(region('Today'), 'Magnesio'))
+    expect(checked(check(region('Today'), 'Magnesio'))).toBe('true')
+    expect(checked(check(region('Today'), 'Zinco'))).toBe('false')
     expect(taskKeys()).toEqual(before)
 
     cleanup()
     window.history.replaceState(null, '')
     render(<App />)
-    expect(screen.getByRole('button', { name: 'Supplementi, 1 di 2 presi oggi' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Supplements, 1 of 2 taken today' })).toBeTruthy()
   })
 
   it('la settimana mostra un indicatore separato per integratore, con stato non solo a colore', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(check(region('Oggi'), 'Zinco'))
+    fireEvent.click(check(region('Today'), 'Zinco'))
     expect(marks('2026-12-04')).toEqual([['m', 'pending'], ['z', 'taken']])
     expect(marks('2026-12-05')).toEqual([['m', 'upcoming'], ['z', 'upcoming']])
     expect(marks('2026-11-30')).toEqual([['m', 'pending'], ['z', 'pending']])
-    expect(day('2026-12-04').getAttribute('aria-label')).toMatch(/Magnesio non preso, Zinco preso/)
+    expect(day('2026-12-04').getAttribute('aria-label')).toMatch(/Magnesio not taken, Zinco taken/)
     const mark = day('2026-12-04').querySelector<HTMLElement>('[data-supplement="z"]')!
     expect(mark.textContent).toContain('Z')
     expect(mark.textContent).toContain('✓')
@@ -89,14 +89,14 @@ describe('Supplements Checkpoint nell’app', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Mese' }))
-    expect(screen.getByRole('heading', { name: 'Dicembre 2026' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Month' }))
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeTruthy()
     expect(marks('2026-12-15')).toEqual([['m', 'upcoming'], ['z', 'upcoming']])
-    fireEvent.click(screen.getByRole('button', { name: 'Periodo successivo' }))
-    expect(screen.getByRole('heading', { name: 'Gennaio 2027' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Periodo precedente' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Periodo precedente' }))
-    expect(screen.getByRole('heading', { name: 'Novembre 2026' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Next period' }))
+    expect(screen.getByRole('heading', { name: 'January 2027' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Previous period' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Previous period' }))
+    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeTruthy()
   })
 
   it('un giorno passato si corregge nei due sensi senza toccare gli altri', () => {
@@ -104,7 +104,7 @@ describe('Supplements Checkpoint nell’app', () => {
     render(<App />)
     openPage()
     fireEvent.click(day('2026-12-02'))
-    const detail = () => region('Dettaglio del giorno')
+    const detail = () => region('Day details')
     fireEvent.click(check(detail(), 'Magnesio'))
     expect(marks('2026-12-02')).toEqual([['m', 'taken'], ['z', 'pending']])
     expect(marks('2026-12-01')).toEqual([['m', 'pending'], ['z', 'pending']])
@@ -118,20 +118,20 @@ describe('Supplements Checkpoint nell’app', () => {
     seed()
     render(<App />)
     openPage()
-    expect(region('Oggi').textContent).not.toContain('Segnato')
-    fireEvent.click(check(region('Oggi'), 'Magnesio'))
-    const rows = within(region('Oggi')).getAllByRole('listitem')
-    expect(rows[0].textContent).toContain('Segnato alle 14:00')
-    expect(rows[1].textContent).not.toContain('Segnato')
+    expect(region('Today').textContent).not.toContain('Marked')
+    fireEvent.click(check(region('Today'), 'Magnesio'))
+    const rows = within(region('Today')).getAllByRole('listitem')
+    expect(rows[0].textContent).toContain('Marked at 14:00')
+    expect(rows[1].textContent).not.toContain('Marked')
 
     // una correzione di un giorno passato dice anche quando è stata fatta
     fireEvent.click(day('2026-12-02'))
-    fireEvent.click(check(region('Dettaglio del giorno'), 'Zinco'))
-    expect(region('Dettaglio del giorno').textContent).toContain('Segnato il 4 dic alle 14:00')
-    expect(region('Calendario').textContent).not.toContain('Segnato')
+    fireEvent.click(check(region('Day details'), 'Zinco'))
+    expect(region('Day details').textContent).toContain('Marked on 4 Dec at 14:00')
+    expect(region('Calendar').textContent).not.toContain('Marked')
 
-    fireEvent.click(check(region('Dettaglio del giorno'), 'Zinco'))
-    expect(region('Dettaglio del giorno').textContent).not.toContain('Segnato')
+    fireEvent.click(check(region('Day details'), 'Zinco'))
+    expect(region('Day details').textContent).not.toContain('Marked')
   })
 
   it('il futuro è in sola lettura', () => {
@@ -139,7 +139,7 @@ describe('Supplements Checkpoint nell’app', () => {
     render(<App />)
     openPage()
     fireEvent.click(day('2026-12-05'))
-    const box = check(region('Dettaglio del giorno'), 'Magnesio') as HTMLButtonElement
+    const box = check(region('Day details'), 'Magnesio') as HTMLButtonElement
     expect(box.disabled).toBe(true)
   })
 
@@ -147,44 +147,44 @@ describe('Supplements Checkpoint nell’app', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(check(region('Oggi'), 'Magnesio'))
-    const rows = within(screen.getByRole('list', { name: 'Aderenza del periodo' })).getAllByRole('listitem')
-    expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining('1 di 5'), expect.stringContaining('0 di 5')])
+    fireEvent.click(check(region('Today'), 'Magnesio'))
+    const rows = within(screen.getByRole('list', { name: 'Period adherence' })).getAllByRole('listitem')
+    expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining('1 of 5'), expect.stringContaining('0 of 5')])
   })
 
   it('creazione, modifica, disattivazione, eliminazione e annullamento dalla gestione', () => {
     render(<App />)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
-    const sheet = () => screen.getByRole('dialog', { name: 'Gestione supplementi' })
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Nuovo supplemento' }))
-    fireEvent.change(within(sheet()).getByLabelText('Nome'), { target: { value: 'Creatina' } })
-    fireEvent.change(within(sheet()).getByLabelText('Orario (facoltativo)'), { target: { value: '09:15' } })
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'domenica' })) // tolta
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Salva' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    const sheet = () => screen.getByRole('dialog', { name: 'Manage supplements' })
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'New supplement' }))
+    fireEvent.change(within(sheet()).getByLabelText('Name'), { target: { value: 'Creatina' } })
+    fireEvent.change(within(sheet()).getByLabelText('Time (optional)'), { target: { value: '09:15' } })
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Sunday' })) // tolta
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Save' }))
     expect(stored().supplements[0]).toMatchObject({ name: 'Creatina', schedules: [{ weekdays: [1, 2, 3, 4, 5, 6], time: '09:15' }] })
 
     fireEvent.click(within(sheet()).getByRole('button', { name: /^Creatina/ }))
-    fireEvent.change(within(sheet()).getByLabelText('Nome'), { target: { value: 'Creatina monoidrato' } })
-    fireEvent.click(within(sheet()).getByRole('checkbox', { name: 'Attivo' }))
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Salva' }))
-    expect(within(sheet()).getByRole('button', { name: /non attivo/ })).toBeTruthy()
-    expect(within(region('Oggi')).queryAllByRole('checkbox')).toHaveLength(0)
+    fireEvent.change(within(sheet()).getByLabelText('Name'), { target: { value: 'Creatina monoidrato' } })
+    fireEvent.click(within(sheet()).getByRole('checkbox', { name: 'Active' }))
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Save' }))
+    expect(within(sheet()).getByRole('button', { name: /inactive/ })).toBeTruthy()
+    expect(within(region('Today')).queryAllByRole('checkbox')).toHaveLength(0)
 
     fireEvent.click(within(sheet()).getByRole('button', { name: /^Creatina/ }))
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Elimina' }))
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Delete' }))
     expect(stored().supplements[0].deletedOn).toBe('2026-12-04')
     expect(within(sheet()).queryByRole('button', { name: /^Creatina/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(stored().supplements[0].deletedOn).toBeNull()
   })
 
   it('mese e homepage riportano la sigla, non solo il colore', () => {
     seed()
     render(<App />)
-    expect(screen.getByRole('button', { name: /^Supplementi/ }).textContent).toMatch(/M.*Z/)
+    expect(screen.getByRole('button', { name: /^Supplements/ }).textContent).toMatch(/M.*Z/)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Mese' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Month' }))
     expect([...day('2026-12-15').querySelectorAll('[data-supplement]')].map((m) => m.textContent)).toEqual(['M', 'Z'])
   })
 
@@ -193,11 +193,11 @@ describe('Supplements Checkpoint nell’app', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
     const remove = (name: RegExp) => {
-      const sheet = screen.getByRole('dialog', { name: 'Gestione supplementi' })
+      const sheet = screen.getByRole('dialog', { name: 'Manage supplements' })
       fireEvent.click(within(sheet).getByRole('button', { name }))
-      fireEvent.click(within(sheet).getByRole('button', { name: 'Elimina' }))
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Delete' }))
     }
     remove(/^Magnesio/)
     act(() => {
@@ -207,70 +207,70 @@ describe('Supplements Checkpoint nell’app', () => {
     act(() => {
       vi.advanceTimersByTime(1000)
     })
-    expect(screen.getByRole('button', { name: 'Annulla' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy()
   })
 
   it('un doppio tocco su "indietro" torna di un solo passo', async () => {
     render(<App />)
     openPage()
     const back = vi.spyOn(window.history, 'back')
-    const button = screen.getByRole('button', { name: 'Torna alle attività' })
+    const button = screen.getByRole('button', { name: 'Back to tasks' })
     fireEvent.click(button)
     fireEvent.click(button)
     expect(back).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Oggi' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeTruthy())
   })
 
   it('porta il focus sul titolo della pagina e delle viste del pannello', () => {
     seed()
     render(<App />)
     openPage()
-    expect(document.activeElement?.textContent).toBe('Supplementi')
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
-    expect(document.activeElement?.textContent).toBe('I tuoi supplementi')
-    fireEvent.click(screen.getByRole('button', { name: 'Nuovo supplemento' }))
-    expect(document.activeElement?.textContent).toBe('Nuovo supplemento')
+    expect(document.activeElement?.textContent).toBe('Supplements')
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    expect(document.activeElement?.textContent).toBe('Your supplements')
+    fireEvent.click(screen.getByRole('button', { name: 'New supplement' }))
+    expect(document.activeElement?.textContent).toBe('New supplement')
   })
 
   it('i campi data limitano l’anno e gli errori sono annunciati', () => {
     render(<App />)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Nuovo supplemento' }))
-    expect(screen.getByLabelText('Inizio (facoltativo)').getAttribute('max')).toBe('9999-12-31')
-    expect(screen.getByLabelText('Fine (facoltativa)').getAttribute('max')).toBe('9999-12-31')
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New supplement' }))
+    expect(screen.getByLabelText('Start (optional)').getAttribute('max')).toBe('9999-12-31')
+    expect(screen.getByLabelText('End (optional)').getAttribute('max')).toBe('9999-12-31')
     const live = screen.getByRole('status')
-    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Ferro' } })
-    fireEvent.change(screen.getByLabelText('Inizio (facoltativo)'), { target: { value: '2026-12-10' } })
-    fireEvent.change(screen.getByLabelText('Fine (facoltativa)'), { target: { value: '2026-12-09' } })
-    expect(live.textContent).toBe('La data di fine precede quella di inizio.')
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ferro' } })
+    fireEvent.change(screen.getByLabelText('Start (optional)'), { target: { value: '2026-12-10' } })
+    fireEvent.change(screen.getByLabelText('End (optional)'), { target: { value: '2026-12-09' } })
+    expect(live.textContent).toBe('The end date is before the start date.')
   })
 
   it('spiega perché non si può salvare', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Nuovo supplemento' }))
-    const save = screen.getByRole('button', { name: 'Salva' }) as HTMLButtonElement
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New supplement' }))
+    const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement
     expect(save.disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Ferro' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ferro' } })
     expect(save.disabled).toBe(false)
-    fireEvent.change(screen.getByLabelText('Altro colore'), { target: { value: '#2563eb' } })
+    fireEvent.change(screen.getByLabelText('Other colour'), { target: { value: '#2563eb' } })
     expect(save.disabled).toBe(true)
-    expect(screen.getByText('Colore già usato da un altro supplemento.')).toBeTruthy()
+    expect(screen.getByText('Colour already used by another supplement.')).toBeTruthy()
   })
 
   it('al passaggio di mezzanotte "Oggi" avanza e ieri resta registrato', () => {
     seed()
     render(<App />)
     openPage()
-    fireEvent.click(check(region('Oggi'), 'Magnesio'))
+    fireEvent.click(check(region('Today'), 'Magnesio'))
     vi.setSystemTime(new Date(2026, 11, 5, 0, 1))
     act(() => {
       window.dispatchEvent(new Event('focus'))
     })
-    expect(checked(check(region('Oggi'), 'Magnesio'))).toBe('false')
+    expect(checked(check(region('Today'), 'Magnesio'))).toBe('false')
     expect(marks('2026-12-04')[0]).toEqual(['m', 'taken'])
   })
 
@@ -278,8 +278,8 @@ describe('Supplements Checkpoint nell’app', () => {
     localStorage.setItem(SUPPLEMENTS_KEY, '{rotto')
     render(<App />)
     openPage()
-    expect(screen.getByRole('alert').textContent).toMatch(/sola lettura/)
-    expect((screen.getByRole('button', { name: 'Gestisci' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('alert').textContent).toMatch(/read-only/)
+    expect((screen.getByRole('button', { name: 'Manage' }) as HTMLButtonElement).disabled).toBe(true)
     expect(localStorage.getItem(SUPPLEMENTS_KEY)).toBe('{rotto')
   })
 
@@ -290,9 +290,9 @@ describe('Supplements Checkpoint nell’app', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError')
     })
-    fireEvent.click(check(region('Oggi'), 'Magnesio'))
-    expect(screen.getByRole('alert').textContent).toMatch(/non è stato salvato/i)
-    expect(checked(check(region('Oggi'), 'Magnesio'))).toBe('true')
+    fireEvent.click(check(region('Today'), 'Magnesio'))
+    expect(screen.getByRole('alert').textContent).toMatch(/wasn’t saved/i)
+    expect(checked(check(region('Today'), 'Magnesio'))).toBe('true')
   })
 
   it('si aggiorna se un’altra finestra cambia i dati', () => {
@@ -301,7 +301,7 @@ describe('Supplements Checkpoint nell’app', () => {
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: SUPPLEMENTS_KEY }))
     })
-    expect(screen.getByRole('button', { name: 'Supplementi, 0 di 2 presi oggi' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Supplements, 0 of 2 taken today' })).toBeTruthy()
   })
 
   it('un integratore aggiunto oggi compare retroattivamente in settimana, mese, dettaglio e riepiloghi senza toccare gli altri dati', () => {
@@ -315,13 +315,13 @@ describe('Supplements Checkpoint nell’app', () => {
     openPage()
 
     // Aggiungo un nuovo integratore oggi (2026-12-04) senza data di inizio
-    fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }))
-    const sheet = () => screen.getByRole('dialog', { name: 'Gestione supplementi' })
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Nuovo supplemento' }))
-    fireEvent.change(within(sheet()).getByLabelText('Nome'), { target: { value: 'Vitamina D' } })
-    fireEvent.change(within(sheet()).getByLabelText('Orario (facoltativo)'), { target: { value: '12:00' } })
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Salva' }))
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Fine' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    const sheet = () => screen.getByRole('dialog', { name: 'Manage supplements' })
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'New supplement' }))
+    fireEvent.change(within(sheet()).getByLabelText('Name'), { target: { value: 'Vitamina D' } })
+    fireEvent.change(within(sheet()).getByLabelText('Time (optional)'), { target: { value: '12:00' } })
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Save' }))
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Done' }))
 
     const vitId = stored().supplements.find((s) => s.name === 'Vitamina D')!.id
 
@@ -344,24 +344,24 @@ describe('Supplements Checkpoint nell’app', () => {
       [vitId, 'upcoming'],
       ['z', 'upcoming'],
     ])
-    expect(day('2026-12-03').getAttribute('aria-label')).toContain('Vitamina D non preso')
+    expect(day('2026-12-03').getAttribute('aria-label')).toContain('Vitamina D not taken')
 
     // Riepilogo settimanale coerente (5 giorni dal 30 nov al 4 dic inclusi)
     const weekRows = () =>
-      within(screen.getByRole('list', { name: 'Aderenza del periodo' }))
+      within(screen.getByRole('list', { name: 'Period adherence' }))
         .getAllByRole('listitem')
         .map((r) => r.textContent)
     expect(weekRows()).toEqual([
-      expect.stringContaining('1 di 5 presi'),
-      expect.stringContaining('0 di 5 presi'),
-      expect.stringContaining('0 di 5 presi'),
+      expect.stringContaining('1 of 5 taken'),
+      expect.stringContaining('0 of 5 taken'),
+      expect.stringContaining('0 of 5 taken'),
     ])
 
     // Dettaglio giornaliero di un giorno passato: compare "Non preso" ed è modificabile manualmente in "Preso"
     fireEvent.click(day('2026-12-03'))
-    const detail = () => region('Dettaglio del giorno')
+    const detail = () => region('Day details')
     expect(checked(check(detail(), 'Vitamina D'))).toBe('false')
-    expect(detail().textContent).toContain('Non preso')
+    expect(detail().textContent).toContain('Not taken')
     fireEvent.click(check(detail(), 'Vitamina D'))
     expect(checked(check(detail(), 'Vitamina D'))).toBe('true')
     expect(marks('2026-12-03')).toEqual([
@@ -370,18 +370,18 @@ describe('Supplements Checkpoint nell’app', () => {
       ['z', 'pending'],
     ])
     expect(weekRows()).toEqual([
-      expect.stringContaining('1 di 5 presi'),
-      expect.stringContaining('0 di 5 presi'),
-      expect.stringContaining('1 di 5 presi'),
+      expect.stringContaining('1 of 5 taken'),
+      expect.stringContaining('0 of 5 taken'),
+      expect.stringContaining('1 of 5 taken'),
     ])
 
     // Il giorno futuro resta "In programma" e disattivato
     fireEvent.click(day('2026-12-05'))
     expect((check(detail(), 'Vitamina D') as HTMLButtonElement).disabled).toBe(true)
-    expect(detail().textContent).toContain('In programma')
+    expect(detail().textContent).toContain('Scheduled')
 
     // Calendario settimanale su settimana precedente: presente retroattivamente
-    fireEvent.click(screen.getByRole('button', { name: 'Periodo precedente' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Previous period' }))
     expect(marks('2026-11-25')).toEqual([
       ['m', 'pending'],
       [vitId, 'pending'],
@@ -389,9 +389,9 @@ describe('Supplements Checkpoint nell’app', () => {
     ])
 
     // Calendario mensile: presente nel mese corrente e nei mesi passati con riepiloghi coerenti
-    fireEvent.click(screen.getByRole('button', { name: 'Vai a oggi' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Mese' }))
-    expect(screen.getByRole('heading', { name: 'Dicembre 2026' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to today' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Month' }))
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeTruthy()
     expect(marks('2026-12-01')).toEqual([
       ['m', 'pending'],
       [vitId, 'pending'],
@@ -409,14 +409,14 @@ describe('Supplements Checkpoint nell’app', () => {
     ])
     // Dicembre 2026 fino al 4 dic = 4 giorni
     expect(weekRows()).toEqual([
-      expect.stringContaining('1 di 4 presi'),
-      expect.stringContaining('0 di 4 presi'),
-      expect.stringContaining('1 di 4 presi'),
+      expect.stringContaining('1 of 4 taken'),
+      expect.stringContaining('0 of 4 taken'),
+      expect.stringContaining('1 of 4 taken'),
     ])
 
     // Mese precedente (Novembre 2026: 30 giorni)
-    fireEvent.click(screen.getByRole('button', { name: 'Periodo precedente' }))
-    expect(screen.getByRole('heading', { name: 'Novembre 2026' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Previous period' }))
+    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeTruthy()
     expect(marks('2026-11-10')).toEqual([
       ['m', 'pending'],
       [vitId, 'pending'],
@@ -428,18 +428,18 @@ describe('Supplements Checkpoint nell’app', () => {
       ['z', 'taken'],
     ])
     expect(weekRows()).toEqual([
-      expect.stringContaining('0 di 30 presi'),
-      expect.stringContaining('1 di 30 presi'),
-      expect.stringContaining('0 di 30 presi'),
+      expect.stringContaining('0 of 30 taken'),
+      expect.stringContaining('1 of 30 taken'),
+      expect.stringContaining('0 of 30 taken'),
     ])
 
     // Registrazione manuale nel mese passato e verifica assenza duplicati + integrità dati preesistenti
     fireEvent.click(day('2026-11-10'))
     fireEvent.click(check(detail(), 'Vitamina D'))
     expect(weekRows()).toEqual([
-      expect.stringContaining('0 di 30 presi'),
-      expect.stringContaining('1 di 30 presi'),
-      expect.stringContaining('1 di 30 presi'),
+      expect.stringContaining('0 of 30 taken'),
+      expect.stringContaining('1 of 30 taken'),
+      expect.stringContaining('1 of 30 taken'),
     ])
     const saved = stored()
     expect(saved.records.filter((r) => r.supplementId === 'm')).toEqual(initial.records.filter((r) => r.supplementId === 'm'))

@@ -144,19 +144,19 @@ export default function App() {
         />
         <RecoverSection days={recover} today={today} onToggle={toggle} onEdit={openEdit} />
         <TaskSection
-          title="Da fare"
+          title="To do"
           count={view.pendingCount}
           section={view.todo}
-          empty="Niente da fare per questo giorno."
+          empty="Nothing to do for this day."
           action={
             <button className="link-btn" onClick={() => setCatSheet(true)}>
-              Categorie
+              Categories
             </button>
           }
           {...sectionProps}
         />
         {view.doneSectionCount > 0 && (
-          <TaskSection title="Completate" count={view.doneSectionCount} section={view.done} quiet {...sectionProps} />
+          <TaskSection title="Completed" count={view.doneSectionCount} section={view.done} quiet {...sectionProps} />
         )}
         <footer className="app-footer">
           <button className="link-btn" onClick={() => setAppearanceOpen(true)}>
@@ -164,7 +164,7 @@ export default function App() {
               <circle cx="12" cy="12" r="9" />
               <path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" />
             </svg>
-            Aspetto
+            Appearance
           </button>
         </footer>
       </main>
@@ -198,8 +198,8 @@ export default function App() {
       )}
       {undo && (
         <Toast
-          message={undo.kind === 'task' ? 'Attività eliminata' : 'Categoria eliminata'}
-          actionLabel="Annulla"
+          message={undo.kind === 'task' ? 'Task deleted' : 'Category deleted'}
+          actionLabel="Undo"
           onAction={handleUndo}
           onDismiss={dismissUndo}
         />

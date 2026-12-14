@@ -41,13 +41,13 @@ describe('calendario', () => {
 
   it('descrive quando è stata segnata l’assunzione', () => {
     const at = new Date(2027, 0, 2, 8, 5).getTime()
-    expect(completedLabel(at, '2027-01-02')).toBe('Segnato alle 08:05')
-    expect(completedLabel(at, '2027-01-01')).toBe('Segnato il 2 gen alle 08:05')
-    expect(completedLabel(at, '2026-12-31')).toBe('Segnato il 2 gen 2027 alle 08:05')
+    expect(completedLabel(at, '2027-01-02')).toBe('Marked at 08:05')
+    expect(completedLabel(at, '2027-01-01')).toBe('Marked on 2 Jan at 08:05')
+    expect(completedLabel(at, '2026-12-31')).toBe('Marked on 2 Jan 2027 at 08:05')
   })
 
-  it('titoli in italiano', () => {
-    expect(monthTitle('2026-12-04')).toBe('Dicembre 2026')
-    expect(weekTitle('2026-12-04')).toMatch(/30 nov.*6 dic.*2026/)
+  it('titoli in inglese', () => {
+    expect(monthTitle('2026-12-04')).toBe('December 2026')
+    expect(weekTitle('2026-12-04')).toMatch(/30 Nov.*6 Dec.*2026/)
   })
 })

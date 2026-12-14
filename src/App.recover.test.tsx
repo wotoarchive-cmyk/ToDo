@@ -26,14 +26,14 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const region = () => screen.queryByRole('region', { name: 'Da recuperare' })
-const openRecover = () => fireEvent.click(within(region()!).getByRole('button', { name: /^Da recuperare/ }))
+const region = () => screen.queryByRole('region', { name: 'Catch up' })
+const openRecover = () => fireEvent.click(within(region()!).getByRole('button', { name: /^Catch up/ }))
 const recoverTitles = () => (region() ? within(region()!).queryAllByRole('listitem').map((li) => li.textContent) : [])
 const stored = () => JSON.parse(localStorage.getItem('todo:v3')!).tasks as { id: string; completed: boolean; date: string }[]
 const checkbox = (root: HTMLElement, title: string) =>
   within(within(root).getByText(title).closest('li')!).getByRole('checkbox')
-const prev = () => fireEvent.click(screen.getByLabelText('Giorno precedente'))
-const next = () => fireEvent.click(screen.getByLabelText('Giorno successivo'))
+const prev = () => fireEvent.click(screen.getByLabelText('Previous day'))
+const next = () => fireEvent.click(screen.getByLabelText('Next day'))
 
 describe('Da recuperare', () => {
   it('mostra le attività non completate dei giorni passati, raggruppate per data; esclude completate e di oggi', () => {
@@ -41,8 +41,8 @@ describe('Da recuperare', () => {
     expect(within(region()!).getByText('2')).toBeTruthy() // contatore
     openRecover()
     expect(recoverTitles()).toEqual(['Bollette', 'Dentista'])
-    expect(within(region()!).getByRole('heading', { name: 'Ieri' })).toBeTruthy()
-    expect(within(region()!).getByRole('heading', { name: 'Domenica 15 novembre' })).toBeTruthy()
+    expect(within(region()!).getByRole('heading', { name: 'Yesterday' })).toBeTruthy()
+    expect(within(region()!).getByRole('heading', { name: /^Sunday,? 15 November$/ })).toBeTruthy()
     expect(within(region()!).queryByText('Spesa')).toBeNull() // già completata
     expect(within(region()!).queryByText('Telefonata')).toBeNull() // di oggi
   })
@@ -56,8 +56,8 @@ describe('Da recuperare', () => {
     expect(stored()).toHaveLength(4 + 3) // + le 3 abitudini di oggi, nessuna copia
 
     prev() // ieri: Bollette risulta completata nella sua categoria
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Ieri' })).toBeTruthy())
-    const done = screen.getByRole('heading', { name: /^Completate/ }).closest('section')!
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Yesterday' })).toBeTruthy())
+    const done = screen.getByRole('heading', { name: /^Completed/ }).closest('section')!
     expect(within(done).getByText('Bollette')).toBeTruthy()
   })
 
@@ -65,11 +65,11 @@ describe('Da recuperare', () => {
     render(<App />)
     prev()
     expect(region()).toBeNull() // non si mostra nei giorni diversi da oggi
-    const todo = screen.getByRole('heading', { name: /^Da fare/ }).closest('section')!
+    const todo = screen.getByRole('heading', { name: /^To do/ }).closest('section')!
     fireEvent.click(checkbox(todo, 'Bollette'))
     await waitFor(() => expect(stored().find((t) => t.id === 'y1')!.completed).toBe(true))
     // riapro Spesa, già completata ieri
-    const done = screen.getByRole('heading', { name: /^Completate/ }).closest('section')!
+    const done = screen.getByRole('heading', { name: /^Completed/ }).closest('section')!
     fireEvent.click(checkbox(done, 'Spesa'))
     await waitFor(() => expect(stored().find((t) => t.id === 'y2')!.completed).toBe(false))
 
@@ -102,7 +102,7 @@ describe('Da recuperare', () => {
     openRecover()
     expect(recoverTitles()).toEqual(['Telefonata', 'Bollette', 'Dentista'])
     // le abitudini di Pratica non completate ieri non vengono recuperate
-    expect(within(region()!).queryByText('Lettura')).toBeNull()
+    expect(within(region()!).queryByText('Reading')).toBeNull()
   })
 
   it('è nascosta quando non ci sono attività da recuperare', () => {
@@ -112,6 +112,6 @@ describe('Da recuperare', () => {
     )
     render(<App />)
     expect(region()).toBeNull()
-    expect(screen.queryByText('Da recuperare')).toBeNull()
+    expect(screen.queryByText('Catch up')).toBeNull()
   })
 })

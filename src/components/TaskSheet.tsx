@@ -58,7 +58,7 @@ export const TaskSheet = forwardRef<SheetHandle, Props>(function TaskSheet(
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // se la categoria scelta non esiste più, ricade su "Nessuna categoria"
+  // se la categoria scelta non esiste più, ricade su "No category"
   const selected = category === NEW || categories.some((c) => c.id === category) ? category : NONE
 
   const submit = (e: React.FormEvent) => {
@@ -89,12 +89,12 @@ export const TaskSheet = forwardRef<SheetHandle, Props>(function TaskSheet(
   return (
     <>
       <div className={`backdrop${open ? ' open' : ''}`} onClick={onClose} />
-      <div className={`sheet${open ? ' open' : ''}`} aria-hidden={!open} role="dialog" aria-label="Attività">
+      <div className={`sheet${open ? ' open' : ''}`} aria-hidden={!open} role="dialog" aria-label="Task">
         <form onSubmit={submit}>
           <div className="sheet-head">
-            <span>{mode?.type === 'edit' ? 'Modifica attività' : 'Nuova attività'}</span>
+            <span>{mode?.type === 'edit' ? 'Edit task' : 'New task'}</span>
             <button type="button" className="text-btn" tabIndex={tab} onClick={onClose}>
-              Fine
+              Done
             </button>
           </div>
           <input
@@ -102,22 +102,22 @@ export const TaskSheet = forwardRef<SheetHandle, Props>(function TaskSheet(
             className="sheet-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Cosa devi fare?"
+            placeholder="What do you need to do?"
             enterKeyHint={mode?.type === 'edit' ? 'done' : 'send'}
             autoComplete="off"
             maxLength={200}
             tabIndex={tab}
           />
           <label className="sheet-field">
-            <span>Categoria</span>
+            <span>Category</span>
             <select value={selected} onChange={(e) => setCategory(e.target.value)} tabIndex={tab}>
-              <option value={NONE}>Nessuna categoria</option>
+              <option value={NONE}>No category</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-              <option value={NEW}>+ Nuova categoria…</option>
+              <option value={NEW}>+ New category…</option>
             </select>
           </label>
           {selected === NEW && (
@@ -125,7 +125,7 @@ export const TaskSheet = forwardRef<SheetHandle, Props>(function TaskSheet(
               className="sheet-input sheet-input-small"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Nome della nuova categoria"
+              placeholder="New category name"
               enterKeyHint="done"
               autoComplete="off"
               maxLength={40}
@@ -135,11 +135,11 @@ export const TaskSheet = forwardRef<SheetHandle, Props>(function TaskSheet(
           <div className="sheet-actions">
             {mode?.type === 'edit' && (
               <button type="button" className="danger-btn" onClick={() => onDelete(mode.task.id)}>
-                Elimina
+                Delete
               </button>
             )}
             <button type="submit" className="primary-btn" tabIndex={tab} disabled={!text.trim()}>
-              {mode?.type === 'edit' ? 'Salva' : 'Aggiungi'}
+              {mode?.type === 'edit' ? 'Save' : 'Add'}
             </button>
           </div>
         </form>

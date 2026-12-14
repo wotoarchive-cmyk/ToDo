@@ -57,12 +57,12 @@ export function CategorySheet({ open, categories, onAdd, onRename, onDelete, onC
         className={`sheet sheet-tall${open ? ' open' : ''}`}
         aria-hidden={!open}
         role="dialog"
-        aria-label="Categorie"
+        aria-label="Categories"
       >
         <div className="sheet-head">
-          <span>Categorie</span>
+          <span>Categories</span>
           <button type="button" className="text-btn" tabIndex={tab} onClick={onClose}>
-            Fine
+            Done
           </button>
         </div>
 
@@ -71,19 +71,19 @@ export function CategorySheet({ open, categories, onAdd, onRename, onDelete, onC
             className="sheet-input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Nuova categoria"
+            placeholder="New category"
             enterKeyHint="done"
             autoComplete="off"
             maxLength={40}
             tabIndex={tab}
           />
           <button type="submit" className="primary-btn" tabIndex={tab} disabled={!name.trim()}>
-            Aggiungi
+            Add
           </button>
         </form>
 
         {categories.length === 0 ? (
-          <p className="empty">Nessuna categoria creata.</p>
+          <p className="empty">No categories yet.</p>
         ) : (
           <ul className="cat-manage">
             {categories.map((c) => (
@@ -94,7 +94,7 @@ export function CategorySheet({ open, categories, onAdd, onRename, onDelete, onC
                 {c.key ? (
                   // categoria permanente: non si rinomina né si elimina
                   <span className="cat-manage-name static">
-                    {c.name} <span className="perm">permanente</span>
+                    {c.name} <span className="perm">permanent</span>
                   </span>
                 ) : editing === c.id ? (
                   <input
@@ -121,7 +121,7 @@ export function CategorySheet({ open, categories, onAdd, onRename, onDelete, onC
                 {!c.key && (
                   <button
                     className="icon-btn"
-                    aria-label={`Elimina ${c.name}`}
+                    aria-label={`Delete ${c.name}`}
                     tabIndex={tab}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => onDelete(c.id)}
@@ -135,7 +135,7 @@ export function CategorySheet({ open, categories, onAdd, onRename, onDelete, onC
             ))}
           </ul>
         )}
-        {categories.length > 0 && <p className="hint">Tocca il nome per rinominare. Eliminando una categoria le attività restano, senza categoria.</p>}
+        {categories.length > 0 && <p className="hint">Tap a name to rename it. Deleting a category keeps its tasks, uncategorised.</p>}
       </div>
     </>
   )

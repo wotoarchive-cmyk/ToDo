@@ -15,12 +15,12 @@ interface Props {
 
 type View = 'week' | 'month'
 
-const HEADINGS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']
-const SPOKEN = { taken: 'preso', pending: 'non preso', upcoming: 'in programma' } as const
+const HEADINGS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const SPOKEN = { taken: 'taken', pending: 'not taken', upcoming: 'scheduled' } as const
 
 const dayLabel = (date: string, entries: DayEntry[]) =>
   `${formatLong(date)}: ${
-    entries.length ? entries.map((e) => `${e.supplement.name} ${SPOKEN[e.status]}`).join(', ') : 'nessun supplemento'
+    entries.length ? entries.map((e) => `${e.supplement.name} ${SPOKEN[e.status]}`).join(', ') : 'no supplements'
   }`
 
 export function SupplementCalendar({ data, today, labels, selected, onSelect }: Props) {
@@ -42,26 +42,26 @@ export function SupplementCalendar({ data, today, labels, selected, onSelect }: 
   const containsToday = periodDates.includes(today)
 
   return (
-    <section className="section supp-calendar" aria-label="Calendario">
+    <section className="section supp-calendar" aria-label="Calendar">
       <div className="supp-views">
         {(['week', 'month'] as const).map((v) => (
           <button key={v} className="supp-view" aria-pressed={view === v} onClick={() => setView(v)}>
-            {v === 'week' ? 'Settimana' : 'Mese'}
+            {v === 'week' ? 'Week' : 'Month'}
           </button>
         ))}
         {!containsToday && (
           <button className="chip" onClick={() => setAnchor(null)}>
-            Vai a oggi
+            Go to today
           </button>
         )}
       </div>
 
       <div className="day-nav">
-        <button className="icon-btn" aria-label="Periodo precedente" onClick={() => shift(-1)}>
+        <button className="icon-btn" aria-label="Previous period" onClick={() => shift(-1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <h2 className="supp-period">{view === 'week' ? weekTitle(shown) : monthTitle(shown)}</h2>
-        <button className="icon-btn" aria-label="Periodo successivo" onClick={() => shift(1)}>
+        <button className="icon-btn" aria-label="Next period" onClick={() => shift(1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -105,13 +105,13 @@ export function SupplementCalendar({ data, today, labels, selected, onSelect }: 
       </div>
 
       <p className="supp-key">
-        <span className="supp-dot taken" /> preso
-        <span className="supp-dot pending" /> non preso
-        <span className="supp-dot upcoming" /> in programma
+        <span className="supp-dot taken" /> taken
+        <span className="supp-dot pending" /> not taken
+        <span className="supp-dot upcoming" /> scheduled
       </p>
 
       {rows.length > 0 && (
-        <ul className="supp-adherence" aria-label="Aderenza del periodo">
+        <ul className="supp-adherence" aria-label="Period adherence">
           {rows.map((r) => (
             <li key={r.supplement.id} style={colorStyle(r.supplement.color)}>
               <span className="supp-badge" aria-hidden="true">
@@ -119,7 +119,7 @@ export function SupplementCalendar({ data, today, labels, selected, onSelect }: 
               </span>
               <span className="supp-item-name">{r.supplement.name}</span>
               <span className="supp-item-meta">
-                {r.scheduled > 0 ? `${r.taken} di ${r.scheduled} presi` : r.upcoming > 0 ? 'in programma' : 'fuori programma'}
+                {r.scheduled > 0 ? `${r.taken} of ${r.scheduled} taken` : r.upcoming > 0 ? 'scheduled' : 'off schedule'}
               </span>
             </li>
           ))}

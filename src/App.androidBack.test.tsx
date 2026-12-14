@@ -57,18 +57,18 @@ afterEach(() => {
 })
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
-const openPage = () => click(/^Supplementi/)
-const onPage = () => screen.queryByRole('heading', { level: 1, name: 'Supplementi' }) !== null
-const onTasks = () => waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Oggi' })).toBeTruthy())
-const panel = () => screen.queryByRole('dialog', { name: 'Gestione supplementi' })
-const details = () => screen.queryByRole('region', { name: 'Dettaglio del giorno' })
+const openPage = () => click(/^Supplements/)
+const onPage = () => screen.queryByRole('heading', { level: 1, name: 'Supplements' }) !== null
+const onTasks = () => waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeTruthy())
+const panel = () => screen.queryByRole('dialog', { name: 'Manage supplements' })
+const details = () => screen.queryByRole('region', { name: 'Day details' })
 const openDay = () => fireEvent.click(document.querySelector('button[data-date="2026-12-02"]')!)
 
 describe('tasto Indietro di Android', () => {
   it('nella schermata delle attività non viene intercettato, neanche con i suoi pannelli aperti', () => {
     render(<App />)
     expect(androidBack()).toBe(false)
-    click('Nuova attività')
+    click('New task')
     expect(androidBack()).toBe(false)
   })
 
@@ -94,10 +94,10 @@ describe('tasto Indietro di Android', () => {
   it('nel pannello di gestione torna dal modulo all’elenco, poi chiude il pannello, poi la pagina', async () => {
     render(<App />)
     openPage()
-    click('Gestisci')
-    click('Nuovo supplemento')
+    click('Manage')
+    click('New supplement')
     androidBack()
-    expect(within(panel()!).getByRole('button', { name: 'Nuovo supplemento' })).toBeTruthy()
+    expect(within(panel()!).getByRole('button', { name: 'New supplement' })).toBeTruthy()
     androidBack()
     expect(panel()).toBeNull()
     expect(onPage()).toBe(true)
@@ -109,7 +109,7 @@ describe('tasto Indietro di Android', () => {
     render(<App />)
     openPage()
     openDay()
-    click('Gestisci')
+    click('Manage')
     androidBack()
     expect(panel()).toBeNull()
     expect(details()).toBeTruthy()
@@ -122,10 +122,10 @@ describe('tasto Indietro di Android', () => {
     render(<App />)
     openPage()
     openDay()
-    click('Chiudi')
-    click('Gestisci')
-    click(/^Magnesio, ogni giorno/)
-    click('Fine')
+    click('Close')
+    click('Manage')
+    click(/^Magnesio, every day/)
+    click('Done')
     androidBack()
     await onTasks()
   })
@@ -138,7 +138,7 @@ describe('tasto Indietro di Android', () => {
     )
     for (let i = 0; i < 3; i++) {
       openPage()
-      click('Gestisci')
+      click('Manage')
       androidBack()
       expect(onPage()).toBe(true)
       androidBack()
@@ -168,7 +168,7 @@ describe('tasto Indietro di Android', () => {
     native.platform = 'web'
     render(<App />)
     openPage()
-    click('Gestisci')
+    click('Manage')
     expect(native.toggles).toBe(0)
   })
 

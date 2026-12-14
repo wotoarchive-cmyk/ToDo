@@ -11,8 +11,8 @@ describe('ricorrenza giornaliera di "Pratica"', () => {
   it('crea la categoria permanente e le tre abitudini per il giorno richiesto', () => {
     const d = ensureHabits(emptyData(), '2026-11-19')
     expect(d.categories).toHaveLength(1)
-    expect(d.categories[0]).toMatchObject({ name: 'Pratica', key: 'pratica' })
-    expect(habitsOn(d, '2026-11-19').map((t) => t.title)).toEqual(['Lettura', 'Disegno', 'Scrittura'])
+    expect(d.categories[0]).toMatchObject({ name: 'Practice', key: 'pratica' })
+    expect(habitsOn(d, '2026-11-19').map((t) => t.title)).toEqual(['Reading', 'Drawing', 'Writing'])
     expect(habitsOn(d, '2026-11-19').every((t) => t.categoryId === d.categories[0].id && !t.completed)).toBe(true)
   })
 
@@ -58,7 +58,7 @@ describe('migrazione delle attività esistenti di "Pratica"', () => {
   it('adotta la categoria già esistente senza cambiarne id né stato di compressione', () => {
     const d = migrated()
     expect(d.categories).toHaveLength(1)
-    expect(d.categories[0]).toMatchObject({ id: 'p-old', name: 'Pratica', key: 'pratica', collapsed: true })
+    expect(d.categories[0]).toMatchObject({ id: 'p-old', name: 'Practice', key: 'pratica', collapsed: true })
   })
 
   it('riconosce Lettura/Disegno/Scrittura conservando gli stati di completamento', () => {
@@ -66,7 +66,7 @@ describe('migrazione delle attività esistenti di "Pratica"', () => {
     const oggi = Object.fromEntries(habitsOn(d, '2026-11-18').map((t) => [t.habit, t]))
     expect(oggi.lettura).toMatchObject({ id: 'h2', completed: true })
     expect(oggi.disegno).toMatchObject({ id: 'h1', completed: true })
-    expect(oggi.scrittura).toMatchObject({ id: 'h3', completed: false, title: 'Scrittura' }) // titolo normalizzato
+    expect(oggi.scrittura).toMatchObject({ id: 'h3', completed: false, title: 'Writing' }) // titolo tradotto
   })
 
   it('non crea duplicati per la giornata corrente dopo la migrazione', () => {

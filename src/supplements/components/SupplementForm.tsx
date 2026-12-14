@@ -6,7 +6,7 @@ import { colorStyle } from './colorStyle'
 
 interface Props {
   data: SupplementData
-  /** null = nuovo supplemento */
+  /** null = nuovo integratore */
   supplement: Supplement | null
   onSave: (input: SupplementInput) => void
   onDelete: () => void
@@ -15,22 +15,22 @@ interface Props {
 
 /** Da lunedì a domenica, con i valori di Date.getDay() */
 export const WEEKDAYS = [
-  { day: 1, short: 'L', name: 'lunedì' },
-  { day: 2, short: 'M', name: 'martedì' },
-  { day: 3, short: 'M', name: 'mercoledì' },
-  { day: 4, short: 'G', name: 'giovedì' },
-  { day: 5, short: 'V', name: 'venerdì' },
-  { day: 6, short: 'S', name: 'sabato' },
-  { day: 0, short: 'D', name: 'domenica' },
+  { day: 1, short: 'M', name: 'Monday' },
+  { day: 2, short: 'T', name: 'Tuesday' },
+  { day: 3, short: 'W', name: 'Wednesday' },
+  { day: 4, short: 'T', name: 'Thursday' },
+  { day: 5, short: 'F', name: 'Friday' },
+  { day: 6, short: 'S', name: 'Saturday' },
+  { day: 0, short: 'S', name: 'Sunday' },
 ]
 
-const COLOR_NAMES = ['blu', 'rosso', 'verde', 'ambra', 'viola', 'ciano', 'rosa', 'lime', 'marrone', 'grigio']
+const COLOR_NAMES = ['blue', 'red', 'green', 'amber', 'purple', 'cyan', 'pink', 'lime', 'brown', 'grey']
 
 const MESSAGES: Record<Exclude<InputError, 'name'>, string> = {
-  color: 'Colore già usato da un altro supplemento.',
-  weekdays: 'Scegli almeno un giorno.',
-  date: 'Data non valida.',
-  range: 'La data di fine precede quella di inizio.',
+  color: 'Colour already used by another supplement.',
+  weekdays: 'Choose at least one day.',
+  date: 'Invalid date.',
+  range: 'The end date is before the start date.',
 }
 
 function initial(data: SupplementData, s: Supplement | null): SupplementInput {
@@ -68,8 +68,8 @@ export function SupplementForm({ data, supplement, onSave, onDelete, onCancel }:
     >
       <input
         className="sheet-input"
-        aria-label="Nome"
-        placeholder="Nome del supplemento"
+        aria-label="Name"
+        placeholder="Supplement name"
         value={input.name}
         maxLength={40}
         autoComplete="off"
@@ -77,14 +77,14 @@ export function SupplementForm({ data, supplement, onSave, onDelete, onCancel }:
         onChange={(e) => set({ name: e.target.value })}
       />
 
-      <div className="supp-swatches" role="group" aria-label="Colore">
+      <div className="supp-swatches" role="group" aria-label="Colour">
         {COLORS.map((c, i) => (
           <button
             key={c}
             type="button"
             className="supp-swatch"
             style={colorStyle(c)}
-            aria-label={`Colore ${COLOR_NAMES[i]}`}
+            aria-label={`Colour ${COLOR_NAMES[i]}`}
             aria-pressed={input.color === c}
             disabled={used.has(c)}
             onClick={() => set({ color: c })}
@@ -95,13 +95,13 @@ export function SupplementForm({ data, supplement, onSave, onDelete, onCancel }:
         <input
           type="color"
           className="supp-custom"
-          aria-label="Altro colore"
+          aria-label="Other colour"
           value={input.color}
           onChange={(e) => set({ color: e.target.value.toLowerCase() })}
         />
       </div>
 
-      <div className="supp-weekdays" role="group" aria-label="Giorni">
+      <div className="supp-weekdays" role="group" aria-label="Days">
         {WEEKDAYS.map((w) => (
           <button
             key={w.day}
@@ -117,26 +117,26 @@ export function SupplementForm({ data, supplement, onSave, onDelete, onCancel }:
       </div>
 
       <label className="sheet-field">
-        <span>Orario (facoltativo)</span>
+        <span>Time (optional)</span>
         <input type="time" value={input.time ?? ''} onChange={(e) => set({ time: e.target.value || null })} />
       </label>
       <label className="sheet-field">
-        <span>Inizio (facoltativo)</span>
+        <span>Start (optional)</span>
         <input type="date" max="9999-12-31" value={input.startDate ?? ''} onChange={(e) => set({ startDate: e.target.value || null })} />
       </label>
       <label className="sheet-field">
-        <span>Fine (facoltativa)</span>
+        <span>End (optional)</span>
         <input type="date" max="9999-12-31" value={input.endDate ?? ''} onChange={(e) => set({ endDate: e.target.value || null })} />
       </label>
       <label className="supp-active">
         <input type="checkbox" checked={input.active} onChange={(e) => set({ active: e.target.checked })} />
-        Attivo
+        Active
       </label>
 
       <p className="hint">
         {supplement
-          ? 'Le modifiche al programma valgono da oggi: i giorni passati non cambiano.'
-          : 'Senza data di inizio vale anche per i giorni passati.'}
+          ? 'Schedule changes apply from today: past days don’t change.'
+          : 'Without a start date it also applies to past days.'}
       </p>
       <p className="supp-error" role="status">
         {error && error !== 'name' ? MESSAGES[error] : ''}
@@ -145,14 +145,14 @@ export function SupplementForm({ data, supplement, onSave, onDelete, onCancel }:
       <div className="sheet-actions">
         {supplement && (
           <button type="button" className="danger-btn" onClick={onDelete}>
-            Elimina
+            Delete
           </button>
         )}
         <button type="button" className="text-btn" onClick={onCancel}>
-          Indietro
+          Back
         </button>
         <button type="submit" className="primary-btn" disabled={error !== null}>
-          Salva
+          Save
         </button>
       </div>
     </form>

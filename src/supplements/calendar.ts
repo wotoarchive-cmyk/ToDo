@@ -29,19 +29,19 @@ export function shiftMonth(anchor: string, delta: number): string {
   return toKey(new Date(d.getFullYear(), d.getMonth() + delta, 1))
 }
 
-const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' })
-const shortFmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
+const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+const shortFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
-const clockFmt = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' })
-const fullShortFmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })
+const clockFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
+const fullShortFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** "Segnato alle 08:05"; se segnato in un giorno diverso da quello a cui si riferisce, anche la data */
+/** "Marked at 08:05"; se segnato in un giorno diverso da quello a cui si riferisce, anche la data */
 export function completedLabel(completedAt: number, date: string): string {
   const at = new Date(completedAt)
   const day = toKey(at)
   const when =
-    day === date ? '' : ` il ${(day.slice(0, 4) === date.slice(0, 4) ? shortFmt : fullShortFmt).format(at)}`
-  return `Segnato${when} alle ${clockFmt.format(at)}`
+    day === date ? '' : ` on ${(day.slice(0, 4) === date.slice(0, 4) ? shortFmt : fullShortFmt).format(at)}`
+  return `Marked${when} at ${clockFmt.format(at)}`
 }
 
 export function monthTitle(anchor: string): string {

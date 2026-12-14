@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
-const panel = () => screen.getByRole('dialog', { name: 'Aspetto' })
+const panel = () => screen.getByRole('dialog', { name: 'Appearance' })
 /** Contenuto salvato (l'ordine delle chiavi JSON non conta) */
 const data = () =>
   ['todo:v3', 'todo:supplements:v1', 'todo:v2'].map((k) => JSON.parse(localStorage.getItem(k) ?? 'null'))
@@ -33,24 +33,24 @@ describe('pannello Aspetto', () => {
   it('il passaggio al chiaro e ritorno non altera i dati ed è persistente', () => {
     const first = render(<App />)
     const before = data()
-    click('Aspetto')
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Chiaro' }))
+    click('Appearance')
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Light' }))
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(data()).toEqual(before)
 
     first.unmount()
     render(<App />) // "riavvio"
     expect(document.documentElement.dataset.theme).toBe('light')
-    click('Aspetto')
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Scuro' }))
+    click('Appearance')
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Dark' }))
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(data()).toEqual(before)
   })
 
   it('la grana si disattiva e resta disattivata', () => {
     const first = render(<App />)
-    click('Aspetto')
-    fireEvent.click(within(panel()).getByRole('switch', { name: /Grana/ }))
+    click('Appearance')
+    fireEvent.click(within(panel()).getByRole('switch', { name: /Paper grain/ }))
     expect(document.documentElement.dataset.texture).toBe('off')
     first.unmount()
     render(<App />)
@@ -59,9 +59,9 @@ describe('pannello Aspetto', () => {
 
   it('"Fine" chiude il pannello', () => {
     render(<App />)
-    click('Aspetto')
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Fine' }))
-    expect(screen.queryByRole('dialog', { name: 'Aspetto' })).toBeNull()
+    click('Appearance')
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('dialog', { name: 'Appearance' })).toBeNull()
   })
 })
 

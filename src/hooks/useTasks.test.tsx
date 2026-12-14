@@ -23,7 +23,7 @@ describe('protezione di Pratica e delle abitudini', () => {
   it('le abitudini non si possono modificare né spostare di categoria, ma si possono completare', () => {
     const { result } = renderHook(() => useTasks())
     act(() => result.current.edit('h3', 'Altro titolo', null))
-    expect(result.current.tasks.find((t) => t.id === 'h3')).toMatchObject({ title: 'Scrittura', categoryId: 'p-old' })
+    expect(result.current.tasks.find((t) => t.id === 'h3')).toMatchObject({ title: 'Writing', categoryId: 'p-old' })
     act(() => result.current.toggle('h3'))
     expect(result.current.tasks.find((t) => t.id === 'h3')!.completed).toBe(true)
   })
@@ -36,7 +36,7 @@ describe('protezione di Pratica e delle abitudini', () => {
     })
     expect(deleted).toBeNull()
     act(() => result.current.renameCategory('p-old', 'Altro'))
-    expect(result.current.categories.find((c) => c.id === 'p-old')).toMatchObject({ name: 'Pratica', key: 'pratica' })
+    expect(result.current.categories.find((c) => c.id === 'p-old')).toMatchObject({ name: 'Practice', key: 'pratica' })
   })
 
   it('completare Lettura oggi non completa Lettura di domani; ensureDay è idempotente', () => {

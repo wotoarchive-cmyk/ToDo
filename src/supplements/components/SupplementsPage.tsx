@@ -37,34 +37,34 @@ export function SupplementsPage({ store, today, onBack }: Props) {
   return (
     <>
       <header className="supp-header">
-        <button className="icon-btn" aria-label="Torna alle attività" onClick={onBack}>
+        <button className="icon-btn" aria-label="Back to tasks" onClick={onBack}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <h1 ref={title} tabIndex={-1}>
-          Supplementi
+          Supplements
         </h1>
         <button className="link-btn" disabled={readOnly} onClick={() => setManaging(true)}>
-          Gestisci
+          Manage
         </button>
       </header>
 
       {readOnly && (
         <p className="supp-alert" role="alert">
-          I dati salvati dei supplementi non sono leggibili per intero. La sezione è in sola lettura e il contenuto
-          originale non viene modificato.
+          Saved supplement data can’t be read in full. This section is read-only and the original content is left
+          unchanged.
         </p>
       )}
       {saveFailed && (
         <p className="supp-alert" role="alert">
-          Attenzione: l’ultimo cambiamento non è stato salvato (spazio esaurito o memoria non disponibile).
+          Warning: your last change wasn’t saved (storage is full or unavailable).
         </p>
       )}
 
       <main>
-        <section className="section" aria-label="Oggi">
+        <section className="section" aria-label="Today">
           <div className="section-head">
             <h2>
-              Oggi <span className="section-count">{todays.length}</span>
+              Today <span className="section-count">{todays.length}</span>
             </h2>
           </div>
           {todays.length > 0 ? (
@@ -72,8 +72,8 @@ export function SupplementsPage({ store, today, onBack }: Props) {
           ) : (
             <p className="empty">
               {data.supplements.some((s) => !s.deletedOn)
-                ? 'Niente in programma per oggi.'
-                : 'Nessun supplemento. Tocca “Gestisci” per aggiungerne uno.'}
+                ? 'Nothing scheduled for today.'
+                : 'No supplements. Tap “Manage” to add one.'}
             </p>
           )}
         </section>
@@ -87,17 +87,17 @@ export function SupplementsPage({ store, today, onBack }: Props) {
         />
 
         {selected && (
-          <section className="section" aria-label="Dettaglio del giorno">
+          <section className="section" aria-label="Day details">
             <div className="section-head">
               <h2>{formatLong(selected)}</h2>
               <button className="link-btn" onClick={() => setSelected(null)}>
-                Chiudi
+                Close
               </button>
             </div>
             {details.length > 0 ? (
               <IntakeList entries={details} {...listProps} />
             ) : (
-              <p className="empty">Nessun supplemento in programma.</p>
+              <p className="empty">No supplements scheduled.</p>
             )}
           </section>
         )}
@@ -119,8 +119,8 @@ export function SupplementsPage({ store, today, onBack }: Props) {
       {deleted && (
         <Toast
           key={deleted}
-          message="Supplemento eliminato"
-          actionLabel="Annulla"
+          message="Supplement deleted"
+          actionLabel="Undo"
           onAction={() => {
             store.restore(deleted)
             setDeleted(null)

@@ -18,30 +18,30 @@ export function addDays(key: string, delta: number): string {
   return toKey(d)
 }
 
-const longFmt = new Intl.DateTimeFormat('it-IT', {
+const longFmt = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 })
-const weekdayFmt = new Intl.DateTimeFormat('it-IT', { weekday: 'long' })
+const weekdayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long' })
 
 export const formatLong = (key: string): string => longFmt.format(parseKey(key))
 
-/** "Oggi", "Ieri", "Domani" oppure il nome del giorno */
+/** "Today", "Yesterday", "Tomorrow" oppure il nome del giorno */
 export function dayTitle(key: string, today: string): string {
-  if (key === today) return 'Oggi'
-  if (key === addDays(today, -1)) return 'Ieri'
-  if (key === addDays(today, 1)) return 'Domani'
+  if (key === today) return 'Today'
+  if (key === addDays(today, -1)) return 'Yesterday'
+  if (key === addDays(today, 1)) return 'Tomorrow'
   const w = weekdayFmt.format(parseKey(key))
   return w.charAt(0).toUpperCase() + w.slice(1)
 }
 
-const dayMonthFmt = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+const dayMonthFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
-/** Etichetta di un giorno passato: "Ieri" oppure "Lunedì 16 novembre" (con l'anno se diverso) */
+/** Etichetta di un giorno passato: "Yesterday" oppure "Monday 16 November" (con l'anno se diverso) */
 export function pastDayLabel(key: string, today: string): string {
-  if (key === addDays(today, -1)) return 'Ieri'
+  if (key === addDays(today, -1)) return 'Yesterday'
   const s = (key.slice(0, 4) === today.slice(0, 4) ? dayMonthFmt : longFmt).format(parseKey(key))
   return s.charAt(0).toUpperCase() + s.slice(1)
 }

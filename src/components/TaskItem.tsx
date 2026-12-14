@@ -36,7 +36,7 @@ export function TaskItem({ task, onToggle, onEdit }: Props) {
         className="check"
         role="checkbox"
         aria-checked={checked}
-        aria-label={checked ? 'Segna come da fare' : 'Segna come completata'}
+        aria-label={checked ? 'Mark as to do' : 'Mark as completed'}
         onClick={toggle}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l4 4 7-8" /></svg>

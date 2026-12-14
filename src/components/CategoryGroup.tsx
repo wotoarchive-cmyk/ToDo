@@ -20,7 +20,7 @@ export function CategoryGroup({ category, tasks, done, total, onToggleCollapsed,
       <button
         className="cat-head"
         aria-expanded={open}
-        aria-label={`${category.name}, ${done} completate su ${total}`}
+        aria-label={`${category.name}, ${done} of ${total} completed`}
         onClick={() => onToggleCollapsed(category.id, open)}
       >
         <svg className="chevron" viewBox="0 0 24 24" aria-hidden="true">

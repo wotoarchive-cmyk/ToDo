@@ -15,7 +15,7 @@ export function DayHeader({ date, today, done, total, onShift, onPick, onToday }
   return (
     <header className={`day-header${total === 0 ? ' empty' : ''}`}>
       <div className="day-nav">
-        <button className="icon-btn" aria-label="Giorno precedente" onClick={() => onShift(-1)}>
+        <button className="icon-btn" aria-label="Previous day" onClick={() => onShift(-1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <label className="date-label">
@@ -23,11 +23,11 @@ export function DayHeader({ date, today, done, total, onShift, onPick, onToday }
           <input
             type="date"
             value={date}
-            aria-label="Scegli una data"
+            aria-label="Choose a date"
             onChange={(e) => e.target.value && onPick(e.target.value)}
           />
         </label>
-        <button className="icon-btn" aria-label="Giorno successivo" onClick={() => onShift(1)}>
+        <button className="icon-btn" aria-label="Next day" onClick={() => onShift(1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -35,11 +35,11 @@ export function DayHeader({ date, today, done, total, onShift, onPick, onToday }
         <h1>{dayTitle(date, today)}</h1>
         {!isToday && (
           <button className="chip" onClick={onToday}>
-            Torna a Oggi
+            Back to Today
           </button>
         )}
       </div>
-      {total > 0 && <p className="day-count">{`${done} di ${total} completate`}</p>}
+      {total > 0 && <p className="day-count">{`${done} of ${total} completed`}</p>}
     </header>
   )
 }

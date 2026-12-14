@@ -2,16 +2,16 @@
 
 An offline-first daily app for tasks, habits, and a lightweight supplements checkpoint — built with **React**, **TypeScript**, and **Vite**, and packaged for **Android** with **Capacitor**.
 
-> **Note:** The app UI is currently in **Italian**.
+> The app UI is in **English** (`en-GB`: day-month dates, Monday-first weeks, 24-hour clock). On Android the app sets its own locale, so native pickers are in English too.
 
 ## Features
 
-- **Daily tasks**: day-by-day navigation, progress bar, collapsible custom categories, and undoable deletions (*Annulla*).
-- **Catch-up (*Da recuperare*)**: automatically surfaces unfinished tasks from previous days on today's screen.
-- **Daily habits (*Pratica*)**: idempotent generation of recurring habits (*Lettura*, *Disegno*, *Scrittura*) for today and future days without altering past history.
+- **Daily tasks**: day-by-day navigation, progress bar, collapsible custom categories, and undoable deletions (*Undo*).
+- **Catch up**: automatically surfaces unfinished tasks from previous days on today's screen.
+- **Daily habits (*Practice*)**: idempotent generation of recurring habits (*Reading*, *Drawing*, *Writing*) for today and future days without altering past history.
 - **Supplements checkpoint**: isolated offline section with today's list, weekly/monthly calendar, period adherence, unique colors/badges, and date-versioned schedules (edits take effect from today so past days stay accurate).
-- **Appearance (*Aspetto*)**: **Dark** (*Dark Burgundy*, default) and **Light** (*Ivory*) themes with an optional subtle paper-grain texture, synced with Android system bars and native dialogs via a local `Appearance` plugin.
-- **Offline-first & local-only**: no accounts, no backend, no notifications or extra permissions. Everything is stored locally in `localStorage` (`todo:v3`, `todo:supplements:v1`, `todo:ui:*`).
+- **Appearance**: **Dark** (*Dark Burgundy*, default) and **Light** (*Ivory*) themes with an optional subtle paper-grain texture, synced with Android system bars and native dialogs via a local `Appearance` plugin.
+- **Offline-first & local-only**: no accounts, no backend, no notifications or extra permissions. Everything is stored locally in `localStorage` (`todo:v3`, `todo:supplements:v1`, `todo:ui:*`). Data saved by the earlier Italian version is read as is: the built-in *Practice* category and its habits are shown in English, while names you typed yourself are left unchanged.
 
 ## Tech Stack
 

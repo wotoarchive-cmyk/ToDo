@@ -36,12 +36,12 @@ export function RecoverSection({ days, today, onToggle, onEdit }: Props) {
   }
 
   return (
-    <section className="section recover" aria-label="Da recuperare">
+    <section className="section recover" aria-label="Catch up">
       <div className={`cat${open ? ' open' : ''}`}>
         <button
           className="cat-head"
           aria-expanded={open}
-          aria-label={`Da recuperare, ${count} dai giorni precedenti`}
+          aria-label={`Catch up, ${count} from previous days`}
           onClick={toggleOpen}
         >
           <svg className="chevron" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,7 +50,7 @@ export function RecoverSection({ days, today, onToggle, onEdit }: Props) {
           <svg className="folder" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
           </svg>
-          <span className="cat-name">Da recuperare</span>
+          <span className="cat-name">Catch up</span>
           <span className="cat-count">{count}</span>
         </button>
         {open &&
