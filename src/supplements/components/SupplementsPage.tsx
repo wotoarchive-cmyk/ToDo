@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Toast } from '../../components/Toast'
-import { formatLong } from '../../lib/dates'
+import { pastDayLabel } from '../../lib/dates'
 import { labels as buildLabels } from '../identity'
 import { dayEntries } from '../schedule'
 import { useBackLayer } from '../useBackLayer'
@@ -11,27 +11,40 @@ import { SupplementManager } from './SupplementManager'
 
 interface Props {
   store: SupplementsStore
+  /** Giorno consultato nella schermata delle attività */
+  date: string
   today: string
   onBack: () => void
 }
 
-export function SupplementsPage({ store, today, onBack }: Props) {
+export function SupplementsPage({ store, date, today, onBack }: Props) {
   const { data, readOnly, saveFailed } = store
-  const [selected, setSelected] = useState<string | null>(null)
+  // Giorno di apertura (null = oggi, anche dopo mezzanotte) e giorno scelto nella pagina
+  const opened = date === today ? null : date
+  const [picked, setPicked] = useState<string | null>(null)
+  const [anchor, setAnchor] = useState<string | null>(opened)
+  const selected = picked ?? opened ?? today
+  const isToday = selected === today
+  const dayList = useRef<HTMLElement>(null)
   const [managing, setManaging] = useState(false)
   const [deleted, setDeleted] = useState<string | null>(null)
   const labels = useMemo(() => buildLabels(data.supplements), [data.supplements])
-  const todays = useMemo(() => dayEntries(data, today, today), [data, today])
-  const details = useMemo(() => (selected ? dayEntries(data, selected, today) : []), [data, selected, today])
+  const entries = useMemo(() => dayEntries(data, selected, today), [data, selected, today])
   const closeManager = useCallback(() => setManaging(false), [])
   const dismissToast = useCallback(() => setDeleted(null), [])
   const title = useRef<HTMLHeadingElement>(null)
   // all'apertura il focus passa al titolo, per tastiera e lettori di schermo
   useEffect(() => title.current?.focus(), [])
-  const listProps = { labels, readOnly, onSetTaken: store.setTaken }
+  const pick = (day: string) => {
+    setPicked(day === (opened ?? today) ? null : day)
+    setAnchor(day === today ? null : day)
+  }
   // Indietro di Android: chiude il livello aperto per ultimo (pannello, dettaglio, pagina)
   useBackLayer(true, onBack)
-  useBackLayer(selected !== null, () => setSelected(null))
+  useBackLayer(picked !== null, () => {
+    setPicked(null)
+    setAnchor(opened)
+  })
   useBackLayer(managing, closeManager)
 
   return (
@@ -61,19 +74,26 @@ export function SupplementsPage({ store, today, onBack }: Props) {
       )}
 
       <main>
-        <section className="section" aria-label="Today">
+        <section ref={dayList} className="section supp-day-list" aria-label={isToday ? 'Today' : 'Day details'}>
           <div className="section-head">
             <h2>
-              Today <span className="section-count">{todays.length}</span>
+              {isToday ? 'Today' : pastDayLabel(selected, today)} <span className="section-count">{entries.length}</span>
             </h2>
+            {!isToday && (
+              <button className="link-btn" onClick={() => pick(today)}>
+                Back to Today
+              </button>
+            )}
           </div>
-          {todays.length > 0 ? (
-            <IntakeList entries={todays} {...listProps} />
+          {entries.length > 0 ? (
+            <IntakeList entries={entries} labels={labels} readOnly={readOnly} onSetTaken={store.setTaken} />
           ) : (
             <p className="empty">
-              {data.supplements.some((s) => !s.deletedOn)
-                ? 'Nothing scheduled for today.'
-                : 'No supplements. Tap “Manage” to add one.'}
+              {!data.supplements.some((s) => !s.deletedOn)
+                ? 'No supplements. Tap “Manage” to add one.'
+                : isToday
+                  ? 'Nothing scheduled for today.'
+                  : 'No supplements scheduled.'}
             </p>
           )}
         </section>
@@ -83,24 +103,15 @@ export function SupplementsPage({ store, today, onBack }: Props) {
           today={today}
           labels={labels}
           selected={selected}
-          onSelect={(date) => setSelected((s) => (s === date ? null : date))}
+          anchor={anchor}
+          onAnchor={setAnchor}
+          onToday={() => pick(today)}
+          onSelect={(day) => {
+            pick(day)
+            // l’elenco è sopra il calendario: se è fuori schermo, lo si riporta in vista
+            dayList.current?.scrollIntoView?.({ block: 'nearest' })
+          }}
         />
-
-        {selected && (
-          <section className="section" aria-label="Day details">
-            <div className="section-head">
-              <h2>{formatLong(selected)}</h2>
-              <button className="link-btn" onClick={() => setSelected(null)}>
-                Close
-              </button>
-            </div>
-            {details.length > 0 ? (
-              <IntakeList entries={details} {...listProps} />
-            ) : (
-              <p className="empty">No supplements scheduled.</p>
-            )}
-          </section>
-        )}
       </main>
 
       {managing && (

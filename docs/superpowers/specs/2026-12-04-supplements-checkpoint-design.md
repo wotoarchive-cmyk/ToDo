@@ -31,10 +31,10 @@ shown as a small line in the today list and day details only (never in the calen
 
 ## Android Back
 `@capacitor/app`, with its handler disabled in `capacitor.config.ts` and enabled only while a
-Supplements layer is open (`useBackLayer`). Order: form → list → panel, day details, page → tasks.
+Supplements layer is open (`useBackLayer`). Order: form → list → panel, day picked in the page, page → tasks.
 On the task screen Back is the system default.
 
 ## UI
-Entry row on the main screen → one Supplements page: today list, week/month calendar with one marker
+Entry row on the main screen → one Supplements page: selected-day list (today by default, past days editable), week/month calendar with one marker
 per supplement (filled = taken, ring = not taken, dashed = upcoming), legend with period adherence,
-selected-day details, management sheet.
+management sheet.

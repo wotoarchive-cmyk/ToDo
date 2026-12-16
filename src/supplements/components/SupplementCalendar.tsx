@@ -9,8 +9,13 @@ interface Props {
   data: SupplementData
   today: string
   labels: Map<string, string>
-  selected: string | null
+  selected: string
+  /** Data che decide il periodo mostrato; null = segue la giornata corrente, anche dopo mezzanotte */
+  anchor: string | null
+  onAnchor: (date: string) => void
   onSelect: (date: string) => void
+  /** Torna alla giornata corrente: selezione e periodo */
+  onToday: () => void
 }
 
 type View = 'week' | 'month'
@@ -23,10 +28,8 @@ const dayLabel = (date: string, entries: DayEntry[]) =>
     entries.length ? entries.map((e) => `${e.supplement.name} ${SPOKEN[e.status]}`).join(', ') : 'no supplements'
   }`
 
-export function SupplementCalendar({ data, today, labels, selected, onSelect }: Props) {
+export function SupplementCalendar({ data, today, labels, selected, anchor, onAnchor, onSelect, onToday }: Props) {
   const [view, setView] = useState<View>('week')
-  // null = segue la giornata corrente, anche dopo mezzanotte
-  const [anchor, setAnchor] = useState<string | null>(null)
   const shown = anchor ?? today
 
   const weeks = useMemo(
@@ -38,7 +41,7 @@ export function SupplementCalendar({ data, today, labels, selected, onSelect }: 
   const entries = useMemo(() => entriesByDate(data, dates, today), [data, dates, today])
   const rows = useMemo(() => adherence(data, periodDates, today), [data, periodDates, today])
 
-  const shift = (delta: number) => setAnchor(view === 'week' ? addDays(shown, delta * 7) : shiftMonth(shown, delta))
+  const shift = (delta: number) => onAnchor(view === 'week' ? addDays(shown, delta * 7) : shiftMonth(shown, delta))
   const containsToday = periodDates.includes(today)
 
   return (
@@ -50,7 +53,7 @@ export function SupplementCalendar({ data, today, labels, selected, onSelect }: 
           </button>
         ))}
         {!containsToday && (
-          <button className="chip" onClick={() => setAnchor(null)}>
+          <button className="chip" onClick={onToday}>
             Go to today
           </button>
         )}
