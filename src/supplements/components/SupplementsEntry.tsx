@@ -1,22 +1,27 @@
+import { dayTitle, formatLong } from '../../lib/dates'
 import type { DayEntry } from '../schedule'
 import { colorStyle } from './colorStyle'
 
 interface Props {
-  /** Occorrenze di oggi */
+  /** Occorrenze del giorno consultato */
   entries: DayEntry[]
+  date: string
+  today: string
   configured: boolean
   labels: Map<string, string>
   onOpen: () => void
 }
 
 /** Riga compatta in homepage */
-export function SupplementsEntry({ entries, configured, labels, onOpen }: Props) {
+export function SupplementsEntry({ entries, date, today, configured, labels, onOpen }: Props) {
+  const title = dayTitle(date, today)
+  const when = ['Oggi', 'Ieri', 'Domani'].includes(title) ? title.toLowerCase() : formatLong(date)
   const taken = entries.filter((e) => e.status === 'taken').length
   const summary =
     entries.length > 0
-      ? `${taken} di ${entries.length} presi oggi`
+      ? `${taken} di ${entries.length} presi ${when}`
       : configured
-        ? 'niente in programma oggi'
+        ? `niente in programma ${when}`
         : 'configura'
   return (
     <button className="supp-entry" aria-label={`Supplementi, ${summary}`} onClick={onOpen}>

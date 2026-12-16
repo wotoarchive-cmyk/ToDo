@@ -48,7 +48,8 @@ export default function App() {
   // Tema e grana: preferenze di interfaccia, separate dai dati
   const { appearance, update: setAppearance } = useAppearance()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
-  const todaySupplements = useMemo(() => dayEntries(supplements.data, today, today), [supplements.data, today])
+  // gli integratori seguono il giorno consultato, per recuperare una registrazione dimenticata
+  const daySupplements = useMemo(() => dayEntries(supplements.data, selected, today), [supplements.data, selected, today])
   const [sheet, setSheet] = useState<SheetMode>(null)
   const [catSheet, setCatSheet] = useState(false)
   const [undo, setUndo] = useState<Undo | null>(null)
@@ -118,7 +119,7 @@ export default function App() {
   if (supplementsPage.open) {
     return (
       <div className="app">
-        <SupplementsPage store={supplements} today={today} onBack={supplementsPage.back} />
+        <SupplementsPage store={supplements} date={selected} today={today} onBack={supplementsPage.back} />
       </div>
     )
   }
@@ -137,7 +138,9 @@ export default function App() {
       {dayTasks.length > 0 && <ProgressBar done={doneCount} total={dayTasks.length} />}
       <main>
         <SupplementsEntry
-          entries={todaySupplements}
+          entries={daySupplements}
+          date={selected}
+          today={today}
           labels={supplementLabels(supplements.data.supplements)}
           configured={supplements.data.supplements.some((s) => !s.deletedOn)}
           onOpen={supplementsPage.show}

@@ -203,6 +203,20 @@
   font-size: 0.95rem;
 }
 
+/* portato in vista toccando un giorno: resta sotto la barra di stato */
+.supp-day-list {
+  scroll-margin-top: calc(var(--space-4) + env(safe-area-inset-top));
+}
+
+.supp-day-list .link-btn {
+  padding-left: 0;
+  white-space: nowrap;
+}
+/* date lunghe accanto a "Torna a Oggi": il conteggio resta sulla stessa riga */
+.supp-day-list h2:not(:only-child) {
+  letter-spacing: 0.04em;
+}
+
 /* ---------- Calendario ---------- */
 .supp-views {
   display: flex;

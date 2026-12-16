@@ -80,6 +80,18 @@ describe('tasto Indietro di Android', () => {
     expect(androidBack()).toBe(false)
   })
 
+  it('aperta da Ieri torna subito alle attività; un altro giorno scelto torna prima a ieri', async () => {
+    render(<App />)
+    click('Giorno precedente')
+    openPage()
+    openDay()
+    expect(androidBack()).toBe(true)
+    expect(document.querySelector('button[data-date="2026-12-03"]')!.getAttribute('aria-pressed')).toBe('true')
+    expect(onPage()).toBe(true)
+    androidBack()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Ieri' })).toBeTruthy())
+  })
+
   it('chiude prima il dettaglio del giorno', async () => {
     render(<App />)
     openPage()
@@ -122,7 +134,7 @@ describe('tasto Indietro di Android', () => {
     render(<App />)
     openPage()
     openDay()
-    click('Chiudi')
+    click('Torna a Oggi')
     click('Gestisci')
     click(/^Magnesio, ogni giorno/)
     click('Fine')
