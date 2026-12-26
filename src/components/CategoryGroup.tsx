@@ -11,9 +11,10 @@ interface Props {
   onToggleCollapsed: (id: string, collapsed: boolean) => void
   onToggle: (id: string) => void
   onEdit: (task: Task) => void
+  locked?: boolean
 }
 
-export function CategoryGroup({ category, tasks, done, total, onToggleCollapsed, onToggle, onEdit }: Props) {
+export function CategoryGroup({ category, tasks, done, total, onToggleCollapsed, onToggle, onEdit, locked }: Props) {
   const open = !category.collapsed
   return (
     <div className={`cat${open ? ' open' : ''}${category.key ? ' cat-permanent' : ''}`}>
@@ -37,7 +38,7 @@ export function CategoryGroup({ category, tasks, done, total, onToggleCollapsed,
       {open && (
         <ul className="cat-children">
           {tasks.map((t) => (
-            <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} />
+            <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} locked={locked} />
           ))}
         </ul>
       )}

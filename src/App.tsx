@@ -26,6 +26,7 @@ type Undo = { kind: 'task'; data: DeletedTask } | { kind: 'category'; data: Dele
 
 export default function App() {
   const {
+    problem,
     tasks,
     categories,
     ensureDay,
@@ -40,6 +41,8 @@ export default function App() {
     removeCategory,
     restoreCategory,
   } = useTasks()
+  // dati salvati non interpretabili in sicurezza: le attività sono in sola lettura
+  const locked = problem !== null
   const { today, selected, setSelected, shift, goToday } = useSelectedDate()
   // Supplementi: stato, dati e pagina separati dalle attività
   const supplements = useSupplements()
@@ -66,6 +69,14 @@ export default function App() {
   useEffect(() => {
     if (selected >= today) ensureDay(selected)
   }, [selected, today, ensureDay])
+
+  // ciò che era aperto non deve ricomparire se i dati tornano scrivibili
+  useEffect(() => {
+    if (!locked) return
+    setSheet(null)
+    setCatSheet(false)
+    setUndo(null)
+  }, [locked])
 
   const openAdd = () => {
     sheetRef.current?.focus()
@@ -114,6 +125,7 @@ export default function App() {
     onToggle: toggle,
     onEdit: openEdit,
     onToggleCollapsed: toggleCollapsed,
+    locked,
   }
 
   if (supplementsPage.open) {
@@ -137,6 +149,13 @@ export default function App() {
       />
       {dayTasks.length > 0 && <ProgressBar done={doneCount} total={dayTasks.length} />}
       <main>
+        {locked && (
+          <p className="storage-alert" role="alert">
+            Your saved tasks can’t be read safely, so they can’t be changed. The saved data has been left as it was.
+            {tasks.length > 0 && ' Only the parts that can be read are shown.'}
+            {problem === 'unsupported' && ' It may come from a newer version of the app.'}
+          </p>
+        )}
         <SupplementsEntry
           entries={daySupplements}
           date={selected}
@@ -145,14 +164,14 @@ export default function App() {
           configured={supplements.data.supplements.some((s) => !s.deletedOn)}
           onOpen={supplementsPage.show}
         />
-        <RecoverSection days={recover} today={today} onToggle={toggle} onEdit={openEdit} />
+        <RecoverSection days={recover} today={today} onToggle={toggle} onEdit={openEdit} locked={locked} />
         <TaskSection
           title="To do"
           count={view.pendingCount}
           section={view.todo}
-          empty="Nothing to do for this day."
+          empty={locked ? 'No tasks can be shown for this day.' : 'Nothing to do for this day.'}
           action={
-            <button className="link-btn" onClick={() => setCatSheet(true)}>
+            <button className="link-btn" disabled={locked} onClick={() => setCatSheet(true)}>
               Categories
             </button>
           }
@@ -171,10 +190,10 @@ export default function App() {
           </button>
         </footer>
       </main>
-      <AddButton onClick={openAdd} />
+      {!locked && <AddButton onClick={openAdd} />}
       <TaskSheet
         ref={sheetRef}
-        mode={sheet}
+        mode={locked ? null : sheet}
         categories={categories}
         onAdd={(title, categoryId) => {
           add(title, selected, categoryId)
@@ -189,7 +208,7 @@ export default function App() {
         onClose={closeSheet}
       />
       <CategorySheet
-        open={catSheet}
+        open={catSheet && !locked}
         categories={categories}
         onAdd={(name) => addCategory(name)}
         onRename={renameCategory}
@@ -199,7 +218,7 @@ export default function App() {
       {appearanceOpen && (
         <AppearanceSheet appearance={appearance} onChange={setAppearance} onClose={closeAppearance} />
       )}
-      {undo && (
+      {undo && !locked && (
         <Toast
           message={undo.kind === 'task' ? 'Task deleted' : 'Category deleted'}
           actionLabel="Undo"

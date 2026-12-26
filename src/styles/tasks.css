@@ -256,3 +256,20 @@
   width: 18px;
   height: 18px;
 }
+
+/* dati salvati non leggibili: attività in sola lettura */
+.storage-alert {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-radius: 10px;
+  background: var(--danger-wash);
+  color: var(--danger-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.check:disabled,
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

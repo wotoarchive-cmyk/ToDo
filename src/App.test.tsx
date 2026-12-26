@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import App from './App'
 import { V2_RAW } from './test/fixtures'
 
@@ -67,14 +67,17 @@ describe('schermata con i dati reali (Pratica già esistente)', () => {
     expect(within(group(todo)!).getByText('2/3')).toBeTruthy()
   })
 
-  it('completando una abitudine non ultima, la categoria resta in "Da fare" e il tondino resta coerente', async () => {
+  it('completando una abitudine non ultima, la categoria resta in "Da fare" e il tondino resta coerente', () => {
+    // timer finti: act() esegue anche gli effetti prima che si leggano le asserzioni
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(2026, 10, 18, 14, 0) })
     render(<App />)
     const todo = section('To do')!
     fireEvent.click(within(todo).getByRole('button', { name: /^Practice/ }))
     // riapro Lettura (completata) e poi la ricompleto: la categoria non cambia sezione
     const lettura = within(group(todo)!).getAllByRole('checkbox')[1]
     fireEvent.click(lettura)
-    await waitFor(() => expect(within(group(section('To do'))!).getByText('1/3')).toBeTruthy())
+    act(() => vi.advanceTimersByTime(320))
+    expect(within(group(section('To do'))!).getByText('1/3')).toBeTruthy()
     expect(within(group(section('To do'))!).getAllByRole('checkbox')[1].getAttribute('aria-checked')).toBe('false')
     expect(names(section('Completed'))).toBe(0)
   })

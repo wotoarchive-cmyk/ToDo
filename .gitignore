@@ -5,3 +5,7 @@ releases/
 *.apk
 .env
 .env.*
+*.keystore
+*.jks
+*.p12
+.DS_Store

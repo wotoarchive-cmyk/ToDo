@@ -47,16 +47,19 @@ describe('Da recuperare', () => {
     expect(within(region()!).queryByText('Telefonata')).toBeNull() // di oggi
   })
 
-  it("completarla da \"Da recuperare\" aggiorna l'attività originale nel suo giorno", async () => {
+  it("completarla da \"Da recuperare\" aggiorna l'attività originale nel suo giorno", () => {
+    // timer finti: act() esegue anche il salvataggio prima che si legga localStorage
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(2026, 10, 19, 10, 0) })
     render(<App />)
     openRecover()
     fireEvent.click(checkbox(region()!, 'Bollette'))
-    await waitFor(() => expect(recoverTitles()).toEqual(['Dentista']))
+    act(() => vi.advanceTimersByTime(320))
+    expect(recoverTitles()).toEqual(['Dentista'])
     expect(stored().find((t) => t.id === 'y1')).toMatchObject({ completed: true, date: '2026-11-18' })
     expect(stored()).toHaveLength(4 + 3) // + le 3 abitudini di oggi, nessuna copia
 
     prev() // ieri: Bollette risulta completata nella sua categoria
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Yesterday' })).toBeTruthy())
+    expect(screen.getByRole('heading', { name: 'Yesterday' })).toBeTruthy()
     const done = screen.getByRole('heading', { name: /^Completed/ }).closest('section')!
     expect(within(done).getByText('Bollette')).toBeTruthy()
   })

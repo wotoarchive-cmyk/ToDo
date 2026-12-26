@@ -9,6 +9,7 @@ interface Props {
   today: string
   onToggle: (id: string) => void
   onEdit: (task: Task) => void
+  locked?: boolean
 }
 
 // Solo preferenza di interfaccia (aperta/chiusa): non tocca i dati delle attività
@@ -21,7 +22,7 @@ const readOpen = () => {
   }
 }
 
-export function RecoverSection({ days, today, onToggle, onEdit }: Props) {
+export function RecoverSection({ days, today, onToggle, onEdit, locked }: Props) {
   const [open, setOpen] = useState(readOpen)
   const count = days.reduce((n, d) => n + d.tasks.length, 0)
   if (count === 0) return null
@@ -59,7 +60,7 @@ export function RecoverSection({ days, today, onToggle, onEdit }: Props) {
               <h3 className="recover-date">{pastDayLabel(d.date, today)}</h3>
               <ul className="cat-children">
                 {d.tasks.map((t) => (
-                  <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} />
+                  <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} locked={locked} />
                 ))}
               </ul>
             </div>

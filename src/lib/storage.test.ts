@@ -44,10 +44,11 @@ describe('migrazione sicura e reversibile dello storage', () => {
     expect(second.tasks).toHaveLength(7)
   })
 
-  it('un v3 danneggiato ricade sui dati v2 senza perdere nulla', () => {
+  it('un v3 danneggiato non viene sostituito dai dati v2 e resta com’è', () => {
     localStorage.setItem('todo:v2', JSON.stringify(V2_RAW))
     localStorage.setItem(STORAGE_KEY, '{non è json')
-    expect(loadData().tasks).toHaveLength(7)
+    expect(loadData().tasks).toEqual([])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{non è json')
   })
 
   it('a ogni riapertura la rigenerazione del giorno non crea duplicati', () => {

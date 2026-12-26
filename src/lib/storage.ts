@@ -42,27 +42,95 @@ export function normalize(rawTasks: unknown, rawCategories: unknown): Data {
   return { tasks, categories }
 }
 
-function read(key: string, version: number): Data | null {
+/**
+ * Perché i dati salvati non si possono riscrivere senza perdere qualcosa:
+ *  - corrupt: non è JSON
+ *  - unsupported: versione, campi o valori che questa versione dell'app non conosce
+ *  - partial: alcune voci sono rovinate e verrebbero scartate
+ *  - unavailable: lo storage non si lascia leggere
+ */
+export type StorageProblem = 'corrupt' | 'unsupported' | 'partial' | 'unavailable'
+
+export interface LoadedTasks {
+  data: Data
+  /** null = si può salvare. Altrimenti sola lettura: in `data` c'è solo ciò che si riesce a mostrare */
+  problem: StorageProblem | null
+}
+
+const nothing = (): Data => ({ tasks: [], categories: [] })
+
+const onlyHas = (o: Record<string, unknown>, keys: string[]) => Object.keys(o).every((k) => keys.includes(k))
+
+/** Valori che normalize() cancellerebbe perché sono di un formato che non conosce (solo v3) */
+function isUnsupported(doc: Record<string, unknown>, tasks: unknown[], categories: unknown[]): boolean {
+  return (
+    !onlyHas(doc, ['v', 'tasks', 'categories']) ||
+    categories.some(
+      (c) => isObj(c) && (!onlyHas(c, ['id', 'name', 'collapsed', 'key']) || (c.key !== undefined && c.key !== 'pratica')),
+    ) ||
+    tasks.some((t) => isObj(t) && t.habit != null && !isHabitKey(t.habit))
+  )
+}
+
+/** Voci che normalize() scarterebbe o cambierebbe */
+function isPartial(doc: Record<string, unknown>, version: number): boolean {
+  const { tasks } = doc
+  const categories = version === 1 ? [] : doc.categories
+  if (!Array.isArray(tasks) || !Array.isArray(categories)) return true
+  if (!categories.every((c) => isCategory(c) && ['boolean', 'undefined'].includes(typeof c.collapsed))) return true
+  const ids = new Set<unknown>(categories.filter(isCategory).map((c) => c.id))
+  return !tasks.every((t) => isTask(t) && (t.categoryId == null || ids.has(t.categoryId)))
+}
+
+function inspect(raw: string, version: number): LoadedTasks {
+  let doc: unknown
   try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return null
-    const data: unknown = JSON.parse(raw)
-    if (!isObj(data) || data.v !== version) return null
-    return normalize(data.tasks, data.categories)
+    doc = JSON.parse(raw)
   } catch {
-    return null
+    return { data: nothing(), problem: 'corrupt' }
+  }
+  // di un'altra versione non si interpreta nulla
+  if (!isObj(doc) || doc.v !== version) return { data: nothing(), problem: 'unsupported' }
+  const list = (x: unknown) => (Array.isArray(x) ? x : [])
+  const problem =
+    version === 3 && isUnsupported(doc, list(doc.tasks), list(doc.categories))
+      ? 'unsupported'
+      : isPartial(doc, version)
+        ? 'partial'
+        : null
+  return { data: normalize(doc.tasks, doc.categories), problem }
+}
+
+/** La fonte è la chiave più recente che esiste: se non si legge bene, non si ripiega su una più vecchia */
+function readStored(): LoadedTasks {
+  try {
+    for (const [key, version] of [[STORAGE_KEY, 3], [KEY_V2, 2], [KEY_V1, 1]] as const) {
+      const raw = localStorage.getItem(key)
+      if (raw !== null) return inspect(raw, version)
+    }
+    return { data: nothing(), problem: null }
+  } catch {
+    return { data: nothing(), problem: 'unavailable' }
   }
 }
 
-export function loadData(): Data {
-  const data = read(STORAGE_KEY, 3) ?? read(KEY_V2, 2) ?? read(KEY_V1, 1) ?? { tasks: [], categories: [] }
-  return adoptHabits(data)
+export function loadTasks(): LoadedTasks {
+  const { data, problem } = readStored()
+  // a dati illeggibili non si aggiunge nulla, nemmeno la categoria permanente
+  const empty = data.tasks.length === 0 && data.categories.length === 0
+  return { data: problem && empty ? data : adoptHabits(data), problem }
 }
 
-export function saveData(data: Data): void {
+export const loadData = (): Data => loadTasks().data
+
+/** false = scrittura rifiutata, per non distruggere ciò che è salvato ora */
+export function saveData(data: Data): boolean {
+  // ricontrollato a ogni scrittura: un'altra finestra può aver salvato dati più recenti
+  if (readStored().problem) return false
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 3, ...data }))
   } catch {
     /* spazio esaurito o storage non disponibile: l'app continua a funzionare in memoria */
   }
+  return true
 }

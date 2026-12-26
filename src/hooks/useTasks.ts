@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Category, Data, Task } from '../types'
-import { loadData, saveData, STORAGE_KEY } from '../lib/storage'
+import { loadTasks, saveData, STORAGE_KEY } from '../lib/storage'
 import { ensureHabits } from '../lib/habits'
 
 const newId = () =>
@@ -21,15 +21,28 @@ export interface DeletedCategory {
 }
 
 export function useTasks() {
-  const [data, setData] = useState<Data>(loadData)
+  const [stored, setStored] = useState(loadTasks)
+  const { data, problem } = stored
   const { tasks, categories } = data
 
-  useEffect(() => saveData(data), [data])
+  useEffect(() => {
+    // sola lettura: non si scrive. Una scrittura rifiutata porta in sola lettura
+    if (!problem && !saveData(data)) setStored(loadTasks())
+  }, [data, problem])
+
+  /** Ogni modifica ai dati passa di qui: in sola lettura non succede nulla */
+  const setData = useCallback((fn: (prev: Data) => Data) => {
+    setStored((s) => {
+      if (s.problem) return s
+      const next = fn(s.data)
+      return next === s.data ? s : { ...s, data: next }
+    })
+  }, [])
 
   // Mantiene sincronizzate più schede/finestre aperte sugli stessi dati
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setData(loadData())
+      if (e.key === STORAGE_KEY) setStored(loadTasks())
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -37,12 +50,12 @@ export function useTasks() {
 
   const setTasks = useCallback((fn: (prev: Task[]) => Task[]) => {
     setData((d) => ({ ...d, tasks: fn(d.tasks) }))
-  }, [])
+  }, [setData])
 
   /** Genera le abitudini di Pratica per il giorno indicato, se mancano (idempotente) */
   const ensureDay = useCallback((date: string) => {
     setData((d) => ensureHabits(d, date))
-  }, [])
+  }, [setData])
 
   const add = useCallback(
     (title: string, date: string, categoryId: string | null) => {
@@ -72,12 +85,12 @@ export function useTasks() {
   const remove = useCallback(
     (id: string): DeletedTask | null => {
       const index = tasks.findIndex((t) => t.id === id)
-      if (index < 0 || tasks[index].habit) return null // le abitudini non si eliminano
+      if (problem || index < 0 || tasks[index].habit) return null // le abitudini non si eliminano
       const deleted = { task: tasks[index], index }
       setTasks((prev) => prev.filter((t) => t.id !== id))
       return deleted
     },
-    [tasks, setTasks],
+    [problem, tasks, setTasks],
   )
 
   /** Reinserisce l'attività nella posizione originale */
@@ -91,7 +104,7 @@ export function useTasks() {
       next.splice(at, 0, { ...task, categoryId: ok ? task.categoryId : null })
       return { ...d, tasks: next }
     })
-  }, [])
+  }, [setData])
 
   // ---------- Categorie ----------
 
@@ -99,19 +112,20 @@ export function useTasks() {
     const id = newId()
     setData((d) => ({ ...d, categories: [...d.categories, { id, name, collapsed: false }] }))
     return id
-  }, [])
+  }, [setData])
 
   const renameCategory = useCallback((id: string, name: string) => {
     setData((d) => ({
       ...d,
       categories: d.categories.map((c) => (c.id === id && !c.key ? { ...c, name } : c)),
     }))
-  }, [])
+  }, [setData])
 
+  // aprire e chiudere resta possibile anche in sola lettura (in memoria: non viene salvato)
   const setCollapsed = useCallback((id: string, collapsed: boolean) => {
-    setData((d) => ({
-      ...d,
-      categories: d.categories.map((c) => (c.id === id ? { ...c, collapsed } : c)),
+    setStored((s) => ({
+      ...s,
+      data: { ...s.data, categories: s.data.categories.map((c) => (c.id === id ? { ...c, collapsed } : c)) },
     }))
   }, [])
 
@@ -119,7 +133,7 @@ export function useTasks() {
   const removeCategory = useCallback(
     (id: string): DeletedCategory | null => {
       const index = categories.findIndex((c) => c.id === id)
-      if (index < 0 || categories[index].key) return null // le categorie permanenti non si eliminano
+      if (problem || index < 0 || categories[index].key) return null // le categorie permanenti non si eliminano
       const deleted = {
         category: categories[index],
         index,
@@ -131,7 +145,7 @@ export function useTasks() {
       }))
       return deleted
     },
-    [categories, tasks],
+    [problem, categories, tasks, setData],
   )
 
   const restoreCategory = useCallback(({ category, index, taskIds }: DeletedCategory) => {
@@ -146,9 +160,10 @@ export function useTasks() {
         tasks: d.tasks.map((t) => (ids.has(t.id) && t.categoryId === null ? { ...t, categoryId: category.id } : t)),
       }
     })
-  }, [])
+  }, [setData])
 
   return {
+    problem,
     tasks,
     categories,
     ensureDay,

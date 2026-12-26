@@ -15,9 +15,10 @@ interface Props {
   onToggle: (id: string) => void
   onEdit: (task: Task) => void
   onToggleCollapsed: (id: string, collapsed: boolean) => void
+  locked?: boolean
 }
 
-export function TaskSection({ title, count, section, empty, action, quiet, onToggle, onEdit, onToggleCollapsed }: Props) {
+export function TaskSection({ title, count, section, empty, action, quiet, onToggle, onEdit, onToggleCollapsed, locked }: Props) {
   const isEmpty = section.loose.length === 0 && section.groups.length === 0
   return (
     <section className={`section${quiet ? ' quiet' : ''}`}>
@@ -34,7 +35,7 @@ export function TaskSection({ title, count, section, empty, action, quiet, onTog
           {section.loose.length > 0 && (
             <ul className="task-list">
               {section.loose.map((t) => (
-                <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} />
+                <TaskItem key={t.id} task={t} onToggle={onToggle} onEdit={onEdit} locked={locked} />
               ))}
             </ul>
           )}
@@ -48,6 +49,7 @@ export function TaskSection({ title, count, section, empty, action, quiet, onTog
               onToggleCollapsed={onToggleCollapsed}
               onToggle={onToggle}
               onEdit={onEdit}
+              locked={locked}
             />
           ))}
         </>

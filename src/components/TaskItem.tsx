@@ -5,12 +5,14 @@ interface Props {
   task: Task
   onToggle: (id: string) => void
   onEdit: (task: Task) => void
+  /** Sola lettura: non si completa né si modifica */
+  locked?: boolean
 }
 
 // ms: lascia vedere l'animazione prima dello spostamento di sezione
 const MOVE_DELAY = 320
 
-export function TaskItem({ task, onToggle, onEdit }: Props) {
+export function TaskItem({ task, onToggle, onEdit, locked }: Props) {
   const [animating, setAnimating] = useState(false)
   const busy = useRef(false)
   // durante l'animazione mostra già lo stato finale
@@ -21,7 +23,7 @@ export function TaskItem({ task, onToggle, onEdit }: Props) {
   useEffect(() => {
     busy.current = false
     setAnimating(false)
-  }, [task.completed])
+  }, [task.completed, locked])
 
   const toggle = () => {
     if (busy.current) return
@@ -37,11 +39,12 @@ export function TaskItem({ task, onToggle, onEdit }: Props) {
         role="checkbox"
         aria-checked={checked}
         aria-label={checked ? 'Mark as to do' : 'Mark as completed'}
+        disabled={locked}
         onClick={toggle}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l4 4 7-8" /></svg>
       </button>
-      {task.habit ? (
+      {task.habit || locked ? (
         // abitudine giornaliera: protetta, non modificabile né eliminabile
         <span className="task-text static">{task.title}</span>
       ) : (
