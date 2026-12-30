@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "name": "todo",
+  "summary": "Offline-first tasks, daily habits and supplement tracking. React, TypeScript, Vite, Capacitor Android.",
+  "stacks": [
+    { "id": "node", "path": "." },
+    { "id": "react", "path": "." },
+    { "id": "vite", "path": "." },
+    { "id": "typescript", "path": "." },
+    { "id": "capacitor-android", "path": "android" }
+  ],
+  "checks": [
+    { "id": "test", "title": "Vitest suite (jsdom)", "kind": "test", "command": ["npm", "run", "test"], "evidence": "simulated", "requiredForRelease": true },
+    { "id": "build", "title": "Type-check and web build (overwrites dist/)", "kind": "build", "command": ["npm", "run", "build"], "requiredForRelease": true }
+  ],
+  "manualChecks": [
+    { "id": "android-back", "title": "Android back button and gesture on a phone", "kind": "device" },
+    { "id": "offline-cold-start", "title": "Cold start in airplane mode", "kind": "device" },
+    { "id": "upgrade-keeps-data", "title": "Installing over the previous APK keeps tasks and supplements", "kind": "device" }
+  ],
+  "tools": [{ "name": "node" }, { "name": "npm" }],
+  "rules": {
+    "files": ["README.md", "docs/superpowers/specs/2026-12-04-supplements-checkpoint-design.md"],
+    "commits": "when-asked",
+    "constraints": [
+      { "text": "Stored supplement data that cannot be fully read is never overwritten: the section becomes read-only.", "source": "docs/superpowers/specs/2026-12-04-supplements-checkpoint-design.md" },
+      { "text": "The supplements feature never writes todo:v1, v2 or v3.", "source": "docs/superpowers/specs/2026-12-04-supplements-checkpoint-design.md" }
+    ]
+  },
+  "conflicts": [
+    "Spec says a supplement counts from its creation day or an explicit earlier start date; code and test (src/supplements/schedule.test.ts) count it on all past days when no start date is set.",
+    "README says no extra permissions; AndroidManifest.xml declares INTERNET (the Capacitor default)."
+  ],
+  "unknowns": [
+    "No documented device test procedure",
+    "Whether system Back leaving the app with a task sheet open is wanted beyond what the spec and test state",
+    "How the APKs in releases/ were signed"
+  ]
+}
