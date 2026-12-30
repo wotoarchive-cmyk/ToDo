@@ -6,8 +6,7 @@ Aggiornato al 2026-12-30.
 
 - Il Fix 1 (salvataggio fail-safe delle attività) è su `main`, commit `fea34a6`. Vedi [TODO_FIX1_REPORT.md](../TODO_FIX1_REPORT.md), scritto prima del commit.
 - Verificato su macOS con un clone pulito di `fea34a6`: 271 test su 271 e build web superata.
-- **Non verificato:** build Android, installazione sul telefono, WebView reale.
-- Nessuna release e nessun tag. La versione 1.0.1 è solo proposta.
+- La 1.0.1 con `versionCode` 2 (debug) è installata sul telefono, senza perdita di dati. L'APK da distribuire è la build release con `versionCode` 3.
 - [TODO_REGRESSION_REPORT.md](../TODO_REGRESSION_REPORT.md) descrive il codice **prima** del Fix 1.
 
 ## Aggiornare la copia su Windows

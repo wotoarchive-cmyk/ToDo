@@ -39,23 +39,26 @@ npm run dev
 
 ## Android Build (Capacitor)
 
+Requires **JDK 21** (`JAVA_HOME`) and the Android SDK with platform 36 (`ANDROID_HOME`).
+
 ```bash
 npm run build
 npx cap sync android
 ```
 
-Then open the `android/` directory in **Android Studio**, or build a debug APK from the command line:
+Then open the `android/` directory in **Android Studio**, or build from the command line:
 
 ```bash
 cd android
-./gradlew assembleDebug
+./gradlew assembleRelease   # not debuggable, for distribution
+./gradlew assembleDebug     # for development
 ```
 
-*(On Windows: `gradlew.bat assembleDebug`.)*
+*(On Windows: `gradlew.bat`.)*
 
 ### Signing and updating an installed app
 
-Android installs an update over an existing app only if both are signed with the same certificate. This project has no custom `signingConfig`, so builds use the debug keystore of the machine that runs Gradle (`~/.android/debug.keystore`); Gradle creates a new one if it is missing, and an APK signed with it will **not** update an app built elsewhere. **Do not uninstall the app to work around this: uninstalling deletes all its data.** Check the certificate first, as described in [docs/signing.md](docs/signing.md).
+Android installs an update over an existing app only if both are signed with the same certificate. Both build types are signed with the debug keystore of the machine that runs Gradle (`~/.android/debug.keystore`); Gradle creates a new one if it is missing, and an APK signed with it will **not** update an app built elsewhere. **Do not uninstall the app to work around this: uninstalling deletes all its data.** Check the certificate first, as described in [docs/signing.md](docs/signing.md).
 
 See also the [changelog](CHANGELOG.md).
 
